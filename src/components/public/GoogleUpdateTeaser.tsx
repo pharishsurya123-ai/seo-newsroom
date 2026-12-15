@@ -43,7 +43,7 @@ export function GoogleUpdateTeaser({ updates }: GoogleUpdateTeaserProps) {
 
                 <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 font-semibold">
                   <Radio className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
-                  Telemetry: Active Stream
+                  Synced: status.search.google.com
                 </span>
               </div>
 
@@ -71,6 +71,7 @@ export function GoogleUpdateTeaser({ updates }: GoogleUpdateTeaserProps) {
           <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             {updates.slice(0, 3).map((up) => {
               const isRollingOut = up.status === "ROLLING_OUT";
+              const isAnnounced = up.status === "ANNOUNCED";
               return (
                 <div
                   key={up.id}
@@ -86,7 +87,9 @@ export function GoogleUpdateTeaser({ updates }: GoogleUpdateTeaserProps) {
                         className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-0.5 rounded-full ${
                           isRollingOut
                             ? "bg-red-600/30 text-red-200 border border-red-500/70"
-                            : "bg-slate-800 text-slate-300 border border-slate-700"
+                            : isAnnounced
+                              ? "bg-amber-500/20 text-amber-200 border border-amber-500/60"
+                              : "bg-slate-800 text-slate-300 border border-slate-700"
                         }`}
                       >
                         {isRollingOut ? (
@@ -97,9 +100,14 @@ export function GoogleUpdateTeaser({ updates }: GoogleUpdateTeaserProps) {
                             </span>
                             Live Rollout
                           </>
+                        ) : isAnnounced ? (
+                          <>
+                            <span className="w-2 h-2 rounded-full bg-amber-400" />
+                            Scheduled
+                          </>
                         ) : (
                           <>
-                            <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                             Completed
                           </>
                         )}
@@ -114,7 +122,7 @@ export function GoogleUpdateTeaser({ updates }: GoogleUpdateTeaserProps) {
 
                     <p className="text-sm text-slate-300 line-clamp-3 mb-5 leading-relaxed">
                       <span className="text-xs text-red-400 uppercase block mb-0.5 font-bold tracking-wide">
-                        Target Profile:
+                        Official Status Summary:
                       </span>
                       {up.target}
                     </p>

@@ -25,6 +25,19 @@ export interface LiveGoogleRadarBundle {
   sourceLabel: string;
 }
 
+export interface MergedGoogleUpdateItem {
+  id: string;
+  name: string;
+  slug: string;
+  releaseDate: Date | string;
+  type: string;
+  status: string;
+  target: string;
+  impactSummary: string;
+  fullAnalysis?: string | null;
+  officialUrl?: string | null;
+}
+
 interface GoogleStatusIncidentRaw {
   id: string;
   service_name?: string;
@@ -49,7 +62,7 @@ function formatShortDate(iso: string | undefined): string {
   });
 }
 
-function cleanStatusText(raw: string | undefined, maxLen = 115): string {
+function cleanStatusText(raw: string | undefined, maxLen = 140): string {
   if (!raw) return "Official Google Search status update logged.";
   const cleaned = raw
     .replace(/<https?:\/\/[^>]+>/g, "")
@@ -59,89 +72,99 @@ function cleanStatusText(raw: string | undefined, maxLen = 115): string {
   return `${cleaned.slice(0, maxLen - 1).trim()}…`;
 }
 
-/**
- * Fetches live official Search Ranking / Indexing / Crawling incidents
- * directly from https://status.search.google.com/incidents.json (cached 5 min).
- */
-export async function fetchLiveGoogleSearchRadar(fallbackUpdates?: {
-  id: string;
-  name: string;
-  slug: string;
-  releaseDate: Date | string;
-  type: string;
-  status: string;
-  target: string;
-}[]): Promise<LiveGoogleRadarBundle> {
+function inferUpdateType(desc: string): string {
+  const lower = desc.toLowerCase();
+  if (lower.includes("spam")) return "SPAM";
+  if (lower.includes("review")) return "REVIEWS";
+  if (lower.includes("helpful")) return "HELPFUL_CONTENT";
+  if (lower.includes("discover") || lower.includes("ai")) return "AI_SEARCH";
+  return "CORE";
+}
+
+function toSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+async function fetchRawIncidents(): Promise<GoogleStatusIncidentRaw[]> {
   try {
     const res = await fetch("https://status.search.google.com/incidents.json", {
       next: { revalidate: 300 },
       signal: AbortSignal.timeout(4500),
       headers: { Accept: "application/json" },
     });
-
-    if (res.ok) {
-      const incidents = (await res.json()) as GoogleStatusIncidentRaw[];
-      if (Array.isArray(incidents) && incidents.length > 0) {
-        const wireItems: LiveStatusWireItem[] = incidents.slice(0, 2).map((inc) => {
-          const updateStatus = inc.most_recent_update?.status || "";
-          const isCompleted = Boolean(inc.end) || updateStatus === "AVAILABLE";
-          return {
-            id: inc.id,
-            category: inc.service_name || "Search",
-            dateLabel: formatShortDate(inc.most_recent_update?.when || inc.begin),
-            title: inc.external_desc || "Google Search Status Notice",
-            summary: cleanStatusText(inc.most_recent_update?.text),
-            isActive: !isCompleted,
-            href: `https://status.search.google.com/incidents/${inc.id}`,
-          };
-        });
-
-        // Prefer an ongoing/unended update if present, otherwise latest incident
-        const ongoing = incidents.find((inc) => !inc.end);
-        const primary = ongoing || incidents[0];
-        const primaryDone = Boolean(primary.end) || primary.most_recent_update?.status === "AVAILABLE";
-        const beginTime = new Date(primary.begin).getTime();
-        const elapsedDays = Number.isNaN(beginTime)
-          ? 1
-          : Math.max(1, Math.ceil((Date.now() - beginTime) / (1000 * 60 * 60 * 24)));
-
-        const isPreannounced =
-          !primaryDone &&
-          (primary.most_recent_update?.text || "").toLowerCase().includes("preannounced");
-
-        const radar: ActiveRadarTelemetry = {
-          title: primary.external_desc || "Google Search Ranking Update",
-          service: `Google ${primary.service_name || "Search"}`,
-          statusLabel: primaryDone
-            ? "Rollout Complete"
-            : isPreannounced
-              ? "Scheduled Rollout"
-              : "Active Rollout",
-          dayInfo: primaryDone
-            ? `Ended ${formatShortDate(primary.end || primary.most_recent_update?.when)}`
-            : `Day ${elapsedDays}`,
-          progressPct: primaryDone
-            ? 100
-            : isPreannounced
-              ? 25
-              : Math.min(92, Math.max(18, Math.round((elapsedDays / 14) * 100))),
-          detailLine: "Source: status.search.google.com",
-          isActive: !primaryDone,
-          officialUrl: `https://status.search.google.com/incidents/${primary.id}`,
-        };
-
-        return {
-          wireItems,
-          radar,
-          sourceLabel: "Google Status Feed",
-        };
-      }
-    }
+    if (!res.ok) return [];
+    const json = (await res.json()) as GoogleStatusIncidentRaw[];
+    return Array.isArray(json) ? json : [];
   } catch {
-    // Fallback cleanly to database records below
+    return [];
+  }
+}
+
+/**
+ * Fetches live official Search Ranking / Indexing / Crawling incidents
+ * directly from https://status.search.google.com/incidents.json (cached 5 min).
+ */
+export async function fetchLiveGoogleSearchRadar(
+  fallbackUpdates?: MergedGoogleUpdateItem[]
+): Promise<LiveGoogleRadarBundle> {
+  const incidents = await fetchRawIncidents();
+
+  if (incidents.length > 0) {
+    const wireItems: LiveStatusWireItem[] = incidents.slice(0, 2).map((inc) => {
+      const updateStatus = inc.most_recent_update?.status || "";
+      const isCompleted = Boolean(inc.end) || updateStatus === "AVAILABLE";
+      return {
+        id: inc.id,
+        category: inc.service_name || "Search",
+        dateLabel: formatShortDate(inc.most_recent_update?.when || inc.begin),
+        title: inc.external_desc || "Google Search Status Notice",
+        summary: cleanStatusText(inc.most_recent_update?.text, 115),
+        isActive: !isCompleted,
+        href: `https://status.search.google.com/incidents/${inc.id}`,
+      };
+    });
+
+    const ongoing = incidents.find((inc) => !inc.end);
+    const primary = ongoing || incidents[0];
+    const primaryDone = Boolean(primary.end) || primary.most_recent_update?.status === "AVAILABLE";
+    const beginTime = new Date(primary.begin).getTime();
+    const elapsedDays = Number.isNaN(beginTime)
+      ? 1
+      : Math.max(1, Math.ceil((Date.now() - beginTime) / (1000 * 60 * 60 * 24)));
+
+    const isPreannounced =
+      !primaryDone &&
+      (primary.most_recent_update?.text || "").toLowerCase().includes("preannounced");
+
+    return {
+      wireItems,
+      radar: {
+        title: primary.external_desc || "Google Search Ranking Update",
+        service: `Google ${primary.service_name || "Search"}`,
+        statusLabel: primaryDone
+          ? "Rollout Complete"
+          : isPreannounced
+            ? "Scheduled Rollout"
+            : "Active Rollout",
+        dayInfo: primaryDone
+          ? `Ended ${formatShortDate(primary.end || primary.most_recent_update?.when)}`
+          : `Day ${elapsedDays}`,
+        progressPct: primaryDone
+          ? 100
+          : isPreannounced
+            ? 25
+            : Math.min(92, Math.max(18, Math.round((elapsedDays / 14) * 100))),
+        detailLine: "Source: status.search.google.com",
+        isActive: !primaryDone,
+        officialUrl: `https://status.search.google.com/incidents/${primary.id}`,
+      },
+      sourceLabel: "Google Status Feed",
+    };
   }
 
-  // Fallback from database UpdateEntry records (never fake hardcoded text)
   const dbUpdates = fallbackUpdates || [];
   const wireItems: LiveStatusWireItem[] = dbUpdates.slice(0, 2).map((u) => ({
     id: u.id,
@@ -150,30 +173,95 @@ export async function fetchLiveGoogleSearchRadar(fallbackUpdates?: {
       typeof u.releaseDate === "string" ? u.releaseDate : u.releaseDate.toISOString()
     ),
     title: u.name,
-    summary: cleanStatusText(u.target),
+    summary: cleanStatusText(u.target, 115),
     isActive: u.status === "ROLLING_OUT",
     href: `/updates#${u.slug}`,
   }));
 
   const top = dbUpdates[0];
-  const radar: ActiveRadarTelemetry | null = top
-    ? {
-        title: top.name,
-        service: top.type.replace(/_/g, " "),
-        statusLabel: top.status === "ROLLING_OUT" ? "Rolling Out" : "Completed",
-        dayInfo: formatShortDate(
-          typeof top.releaseDate === "string" ? top.releaseDate : top.releaseDate.toISOString()
-        ),
-        progressPct: top.status === "ROLLING_OUT" ? 60 : 100,
-        detailLine: `Status: ${top.status.replace(/_/g, " ")}`,
-        isActive: top.status === "ROLLING_OUT",
-        officialUrl: "/updates",
-      }
-    : null;
-
   return {
     wireItems,
-    radar,
+    radar: top
+      ? {
+          title: top.name,
+          service: top.type.replace(/_/g, " "),
+          statusLabel: top.status === "ROLLING_OUT" ? "Rolling Out" : "Completed",
+          dayInfo: formatShortDate(
+            typeof top.releaseDate === "string" ? top.releaseDate : top.releaseDate.toISOString()
+          ),
+          progressPct: top.status === "ROLLING_OUT" ? 60 : 100,
+          detailLine: `Status: ${top.status.replace(/_/g, " ")}`,
+          isActive: top.status === "ROLLING_OUT",
+          officialUrl: "/updates",
+        }
+      : null,
     sourceLabel: "Update Tracker DB",
   };
+}
+
+/**
+ * Merges live official Google Search Status ranking incidents with historical DB entries,
+ * preferring exact official Google dates/descriptions and deduplicating stale duplicates.
+ */
+export async function fetchMergedGoogleUpdates(
+  dbUpdates: MergedGoogleUpdateItem[]
+): Promise<MergedGoogleUpdateItem[]> {
+  const incidents = await fetchRawIncidents();
+  if (incidents.length === 0) {
+    return dbUpdates;
+  }
+
+  const officialItems: MergedGoogleUpdateItem[] = incidents
+    .filter((inc) => (inc.external_desc || "").toLowerCase().includes("update"))
+    .map((inc) => {
+      const title = inc.external_desc || "Google Search Update";
+      const slug = toSlug(title);
+      const isComplete = Boolean(inc.end) || inc.most_recent_update?.status === "AVAILABLE";
+      const rawText = (inc.most_recent_update?.text || "").trim();
+      const isPreannounced = !isComplete && rawText.toLowerCase().includes("preannounced");
+
+      const status = isComplete
+        ? "COMPLETED"
+        : isPreannounced
+          ? "ANNOUNCED"
+          : "ROLLING_OUT";
+
+      const matchedDb = dbUpdates.find((d) => {
+        const dSlug = d.slug.toLowerCase();
+        const words = slug.split("-").filter((w) => w.length > 2);
+        return words.every((w) => dSlug.includes(w));
+      });
+
+      const endStr = inc.end ? ` (Completed ${formatShortDate(inc.end)})` : "";
+      const summary = cleanStatusText(rawText, 210);
+
+      return {
+        id: `gsd-${inc.id}`,
+        name: title.replace(/\b\w/g, (c) => c.toUpperCase()),
+        slug,
+        releaseDate: new Date(inc.begin).toISOString(),
+        type: inferUpdateType(title),
+        status,
+        target: `${summary}${endStr}`.trim(),
+        impactSummary: matchedDb?.impactSummary || summary,
+        fullAnalysis: matchedDb?.fullAnalysis || null,
+        officialUrl: `https://status.search.google.com/incidents/${inc.id}`,
+      };
+    });
+
+  // Append only older historical DB rows not duplicated in the live 12-incident feed
+  const officialNames = officialItems.map((o) => o.name.toLowerCase());
+  const olderDb = dbUpdates.filter((dbItem) => {
+    const dbName = dbItem.name.toLowerCase();
+    const dbDate = new Date(dbItem.releaseDate).getTime();
+    const oldestOfficial = officialItems.length
+      ? Math.min(...officialItems.map((o) => new Date(o.releaseDate).getTime()))
+      : Date.now();
+    if (dbDate >= oldestOfficial) return false;
+    return !officialNames.some((on) => on.includes(dbName) || dbName.includes(on));
+  });
+
+  return [...officialItems, ...olderDb].sort(
+    (a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
+  );
 }

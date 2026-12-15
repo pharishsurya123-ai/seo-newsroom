@@ -10,7 +10,10 @@ import { SiteAuditBannerStrip } from "@/components/public/SiteAuditBannerStrip";
 import { StatsCounter } from "@/components/public/StatsCounter";
 import { HomeFaqSection } from "@/components/public/HomeFaqSection";
 import { TOOLS_CATALOG } from "@/lib/tools-catalog";
-import { fetchLiveGoogleSearchRadar } from "@/lib/google-status-live";
+import {
+  fetchLiveGoogleSearchRadar,
+  fetchMergedGoogleUpdates,
+} from "@/lib/google-status-live";
 
 export const revalidate = 300;
 
@@ -149,7 +152,10 @@ export default async function HomePage() {
     db.updateEntry.count(),
   ]);
 
-  const liveRadar = await fetchLiveGoogleSearchRadar(recentUpdates);
+  const [liveRadar, mergedUpdates] = await Promise.all([
+    fetchLiveGoogleSearchRadar(recentUpdates),
+    fetchMergedGoogleUpdates(recentUpdates),
+  ]);
 
   const leadPost = topPosts[0] || null;
   const filteredTopPosts = leadPost
@@ -277,7 +283,7 @@ export default async function HomePage() {
       <SiteAuditBannerStrip />
 
       {/* 2. Google Update Radar Teaser */}
-      <GoogleUpdateTeaser updates={recentUpdates} />
+      <GoogleUpdateTeaser updates={mergedUpdates} />
 
       {/* 3. Live Database Telemetry Stats */}
       <section className="border-b border-border bg-card py-6">

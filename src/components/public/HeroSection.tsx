@@ -347,49 +347,47 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
               })}
             </div>
 
-            {/* Active Algorithm Radar Quick Box (Real Official Telemetry) */}
-            {liveRadar?.radar && (
-              <div className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
-                    <span className="relative flex h-2 w-2">
-                      {liveRadar.radar.isActive && (
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                      )}
-                      <span
-                        className={`relative inline-flex rounded-full h-2 w-2 ${
-                          liveRadar.radar.isActive ? "bg-red-500" : "bg-emerald-500"
-                        }`}
-                      />
-                    </span>
-                    {liveRadar.radar.statusLabel}
-                  </span>
-                  <span className="text-xs font-medium text-slate-400">
-                    {liveRadar.radar.dayInfo}
-                  </span>
-                </div>
-
-                <h4 className="font-serif font-bold text-base text-white mb-2 leading-snug">
-                  {liveRadar.radar.title}
-                </h4>
-
-                <div className="w-full bg-slate-800 rounded-full h-2 mb-2.5 overflow-hidden">
-                  <div
-                    className={`h-2 rounded-full transition-all ${
-                      liveRadar.radar.isActive ? "bg-red-600 animate-pulse" : "bg-emerald-500"
-                    }`}
-                    style={{ width: `${liveRadar.radar.progressPct}%` }}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-slate-800 gap-2">
-                  <span className="truncate">{liveRadar.radar.detailLine}</span>
-                  <Link href="/updates" className="text-red-400 font-bold hover:underline shrink-0">
-                    Timeline →
-                  </Link>
-                </div>
+            {/* Quick Real-Data SEO Suite Card (No duplicate radar; full tracker below) */}
+            <div className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-red-400" />
+                  Live SEO Tools
+                </span>
+                <span className="text-[11px] font-semibold text-emerald-400">36 Free</span>
               </div>
-            )}
+
+              <div className="grid grid-cols-1 gap-1.5 text-xs">
+                <Link
+                  href="/tools/seo-checker"
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-600 transition-colors font-semibold"
+                >
+                  <span>Live SEO Checker</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/tools/domain-authority-checker"
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-600 transition-colors font-semibold"
+                >
+                  <span>DA / PA Authority Checker</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/tools/keyword-research"
+                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-600 transition-colors font-semibold"
+                >
+                  <span>Keyword Research Miner</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-slate-800">
+                <span>100% Real Crawl &amp; APIs</span>
+                <Link href="/tools" className="text-red-400 font-bold hover:underline">
+                  All Tools →
+                </Link>
+              </div>
+            </div>
 
             {rightSidePosts && rightSidePosts.length > 0 && (
               <div className="pt-2 border-t border-border space-y-3.5">

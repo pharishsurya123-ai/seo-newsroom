@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { UpdateTrackerClient } from "@/components/public/UpdateTrackerClient";
+import { fetchMergedGoogleUpdates } from "@/lib/google-status-live";
 import { TrendingUp } from "lucide-react";
 import { buildBreadcrumbSchema } from "@/lib/schema";
 
@@ -40,9 +41,10 @@ export const metadata: Metadata = {
 };
 
 export default async function UpdatesPage() {
-  const updates = await db.updateEntry.findMany({
+  const dbUpdates = await db.updateEntry.findMany({
     orderBy: { releaseDate: "desc" },
   });
+  const updates = await fetchMergedGoogleUpdates(dbUpdates);
 
   const breadcrumbJsonLd = buildBreadcrumbSchema([
     { name: "Home", path: "/" },
