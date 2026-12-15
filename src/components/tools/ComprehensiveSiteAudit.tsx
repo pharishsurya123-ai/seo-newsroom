@@ -428,16 +428,24 @@ export function ComprehensiveSiteAudit() {
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-                  {categoryArray.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => {
-                        setViewMode("all");
-                        const el = document.getElementById(`section-${cat.id}`);
-                        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                      }}
-                      className="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-red-500/60 hover:bg-white dark:hover:bg-slate-900 transition-all text-left flex items-center gap-3.5 shadow-sm"
-                    >
+                  {categoryArray.map((cat) => {
+                    const scoreHoverGlow =
+                      cat.score >= 85
+                        ? "border-emerald-500/60 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/35 hover:shadow-[0_10px_24px_-6px_rgba(16,185,129,0.4)]"
+                        : cat.score >= 70
+                          ? "border-amber-400/65 hover:border-amber-300 hover:ring-2 hover:ring-amber-400/35 hover:shadow-[0_10px_24px_-6px_rgba(245,158,11,0.4)]"
+                          : "border-rose-500/65 hover:border-rose-400 hover:ring-2 hover:ring-rose-500/35 hover:shadow-[0_10px_24px_-6px_rgba(244,63,94,0.4)]";
+
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => {
+                          setViewMode("all");
+                          const el = document.getElementById(`section-${cat.id}`);
+                          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                        }}
+                        className={`group p-4 rounded-2xl border bg-slate-50/70 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 hover:-translate-y-0.5 transition-all duration-300 text-left flex items-center gap-3.5 shadow-sm ${scoreHoverGlow}`}
+                      >
                       <div
                         className={`w-12 h-12 rounded-full border-2 flex items-center justify-center font-display font-extrabold text-lg shrink-0 group-hover:scale-105 transition-transform ${getCircleGradeColor(
                           cat.score
@@ -455,7 +463,8 @@ export function ComprehensiveSiteAudit() {
                         </div>
                       </div>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>

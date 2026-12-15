@@ -329,39 +329,42 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
             {[
-              "seo-checker",
-              "domain-authority-checker",
-              "backlink-checker",
+              { slug: "seo-checker", glow: "border-emerald-500/80 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/40 hover:shadow-[0_14px_34px_-6px_rgba(16,185,129,0.5)]" },
+              { slug: "domain-authority-checker", glow: "border-amber-400/80 hover:border-amber-300 hover:ring-2 hover:ring-amber-400/40 hover:shadow-[0_14px_34px_-6px_rgba(245,158,11,0.5)]" },
+              { slug: "backlink-checker", glow: "border-red-500/80 hover:border-red-400 hover:ring-2 hover:ring-red-500/40 hover:shadow-[0_14px_34px_-6px_rgba(239,68,68,0.5)]" },
             ]
-              .map((slug) => TOOLS_CATALOG.find((t) => t.slug === slug))
-              .filter((tool): tool is NonNullable<typeof tool> => Boolean(tool))
-              .map((tool) => (
+              .map((entry) => {
+                const tool = TOOLS_CATALOG.find((t) => t.slug === entry.slug);
+                return tool ? { tool, glow: entry.glow } : null;
+              })
+              .filter((item): item is NonNullable<typeof item> => Boolean(item))
+              .map(({ tool, glow }) => (
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
-                  className="p-4 rounded-xl border border-border bg-card hover:border-accent/60 hover:shadow-md transition-all flex flex-col justify-between group"
+                  className={`p-5 rounded-2xl bg-gradient-to-b from-[#0B1221] to-[#070B16] text-white border transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group ${glow}`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-secondary text-muted-foreground">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-800/90 text-slate-200 border border-slate-700">
                         {tool.category}
                       </span>
                       {tool.badge && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/10 text-accent">
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#8B0D22] text-white border border-red-600/50">
                           {tool.badge}
                         </span>
                       )}
                     </div>
-                    <h3 className="font-serif font-bold text-foreground group-hover:text-accent transition-colors mb-1">
+                    <h3 className="font-serif font-bold text-lg text-white group-hover:text-red-400 transition-colors mb-1.5">
                       {tool.name}
                     </h3>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
+                    <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
                       {tool.desc}
                     </p>
                   </div>
-                  <div className="pt-3 mt-3 border-t border-border/60 text-xs font-bold text-accent group-hover:underline">
+                  <div className="pt-3 mt-4 border-t border-slate-800/80 text-xs font-bold text-red-400 group-hover:text-white transition-colors">
                     Open Tool &rarr;
                   </div>
                 </Link>

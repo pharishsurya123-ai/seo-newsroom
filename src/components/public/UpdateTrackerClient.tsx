@@ -105,6 +105,19 @@ export function UpdateTrackerClient({ updates }: { updates: UpdateItem[] }) {
         {filteredUpdates.map((item, idx) => {
           const isExpanded = Boolean(expandedIds[item.id]);
           const isRollingOut = item.status === "ROLLING_OUT";
+          const isAnnounced = item.status === "ANNOUNCED";
+
+          const dotClass = isRollingOut
+            ? "bg-red-500 ring-4 ring-red-500/25"
+            : isAnnounced
+              ? "bg-amber-400 ring-4 ring-amber-400/25"
+              : "bg-emerald-500 ring-4 ring-emerald-500/20";
+
+          const cardGlowClass = isRollingOut
+            ? "border-red-500/75 hover:border-red-400 hover:ring-2 hover:ring-red-500/35 hover:shadow-[0_12px_30px_-6px_rgba(239,68,68,0.4)] hover:-translate-y-0.5"
+            : isAnnounced
+              ? "border-amber-400/75 hover:border-amber-300 hover:ring-2 hover:ring-amber-400/35 hover:shadow-[0_12px_30px_-6px_rgba(245,158,11,0.4)] hover:-translate-y-0.5"
+              : "border-emerald-500/70 hover:border-emerald-400 hover:ring-2 hover:ring-emerald-400/35 hover:shadow-[0_12px_30px_-6px_rgba(16,185,129,0.4)] hover:-translate-y-0.5";
 
           return (
             <motion.div
@@ -116,20 +129,12 @@ export function UpdateTrackerClient({ updates }: { updates: UpdateItem[] }) {
             >
               {/* Timeline Indicator Dot */}
               <div
-                className={`absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full border-2 border-background transition-transform group-hover:scale-125 ${
-                  isRollingOut
-                    ? "bg-emerald-500 ring-4 ring-emerald-500/20"
-                    : "bg-accent"
-                }`}
+                className={`absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full border-2 border-background transition-transform group-hover:scale-125 ${dotClass}`}
               />
 
               {/* Main Card */}
               <div
-                className={`p-6 rounded-2xl border transition-all ${
-                  isRollingOut
-                    ? "bg-card border-emerald-500/50 ring-1 ring-emerald-500/20 shadow-lg"
-                    : "bg-card border-border hover:shadow-md"
-                }`}
+                className={`p-6 rounded-2xl bg-card border transition-all duration-300 ${cardGlowClass}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -139,18 +144,25 @@ export function UpdateTrackerClient({ updates }: { updates: UpdateItem[] }) {
                     <span
                       className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                         isRollingOut
-                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold animate-pulse"
-                          : "bg-muted text-muted-foreground"
+                          ? "bg-red-500/10 text-red-600 dark:text-red-400 font-bold animate-pulse"
+                          : isAnnounced
+                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold"
+                            : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-semibold"
                       }`}
                     >
                       {isRollingOut ? (
                         <>
-                          <Zap className="w-3 h-3 fill-current text-emerald-500" />
+                          <Zap className="w-3 h-3 fill-current text-red-500" />
                           Rolling Out Now
+                        </>
+                      ) : isAnnounced ? (
+                        <>
+                          <Calendar className="w-3 h-3 text-amber-500" />
+                          Scheduled Rollout
                         </>
                       ) : (
                         <>
-                          <ShieldCheck className="w-3 h-3 text-muted-foreground" />
+                          <ShieldCheck className="w-3 h-3 text-emerald-500" />
                           Rollout Completed
                         </>
                       )}

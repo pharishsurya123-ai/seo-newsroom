@@ -144,10 +144,19 @@ export function ToolsHubClient() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((tool) => {
           const { icon: Icon, color } = getToolStyle(tool.slug);
+          const hoverGlow =
+            tool.category === "SEO & Technical"
+              ? "hover:border-emerald-500/80 hover:ring-2 hover:ring-emerald-400/30 hover:shadow-[0_14px_30px_-6px_rgba(16,185,129,0.3)]"
+              : tool.category === "Keyword & Meta"
+                ? "hover:border-amber-400/80 hover:ring-2 hover:ring-amber-400/30 hover:shadow-[0_14px_30px_-6px_rgba(245,158,11,0.3)]"
+                : tool.category === "Domain & Server"
+                  ? "hover:border-sky-500/80 hover:ring-2 hover:ring-sky-400/30 hover:shadow-[0_14px_30px_-6px_rgba(14,165,233,0.3)]"
+                  : "hover:border-red-500/80 hover:ring-2 hover:ring-red-500/30 hover:shadow-[0_14px_30px_-6px_rgba(239,68,68,0.3)]";
+
           return (
             <div
               key={tool.slug}
-              className="bg-card border border-border rounded-2xl p-6 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all group"
+              className={`bg-card border border-border rounded-2xl p-6 flex flex-col justify-between hover:-translate-y-1 transition-all duration-300 group ${hoverGlow}`}
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">

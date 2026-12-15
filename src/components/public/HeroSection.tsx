@@ -348,7 +348,7 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
             </div>
 
             {/* Quick Real-Data SEO Suite Card (No duplicate radar; full tracker below) */}
-            <div className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md space-y-3">
+            <div className="p-4 rounded-2xl bg-gradient-to-b from-[#0B1221] to-[#070B16] text-white border border-red-500/70 hover:border-red-400 hover:ring-2 hover:ring-red-500/35 hover:shadow-[0_12px_30px_-6px_rgba(239,68,68,0.45)] hover:-translate-y-0.5 transition-all duration-300 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-red-400" />
