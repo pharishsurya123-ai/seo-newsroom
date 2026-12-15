@@ -10,6 +10,7 @@ import { SiteAuditBannerStrip } from "@/components/public/SiteAuditBannerStrip";
 import { StatsCounter } from "@/components/public/StatsCounter";
 import { HomeFaqSection } from "@/components/public/HomeFaqSection";
 import { TOOLS_CATALOG } from "@/lib/tools-catalog";
+import { fetchLiveGoogleSearchRadar } from "@/lib/google-status-live";
 
 export const revalidate = 300;
 
@@ -148,6 +149,8 @@ export default async function HomePage() {
     db.updateEntry.count(),
   ]);
 
+  const liveRadar = await fetchLiveGoogleSearchRadar(recentUpdates);
+
   const leadPost = topPosts[0] || null;
   const filteredTopPosts = leadPost
     ? topPosts.filter((p) => p.id !== leadPost.id).slice(0, 6)
@@ -262,7 +265,13 @@ export default async function HomePage() {
       </section>
 
       {/* 1. Hero: Classical 3-Column Broadsheet Front Page Grid */}
-      {leadPost && <HeroSection leadPost={leadPost as any} topPosts={filteredTopPosts as any} />}
+      {leadPost && (
+        <HeroSection
+          leadPost={leadPost as any}
+          topPosts={filteredTopPosts as any}
+          liveRadar={liveRadar}
+        />
+      )}
 
       {/* 1.5 Free Instant Site Audit Launcher Banner */}
       <SiteAuditBannerStrip />

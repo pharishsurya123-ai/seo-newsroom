@@ -11,6 +11,7 @@ import {
   Radio,
 } from "lucide-react";
 import { formatDateTime } from "@/lib/utils";
+import type { LiveGoogleRadarBundle } from "@/lib/google-status-live";
 
 interface PostItem {
   id: string;
@@ -36,9 +37,10 @@ interface PostItem {
 interface HeroSectionProps {
   leadPost: PostItem;
   topPosts: PostItem[];
+  liveRadar?: LiveGoogleRadarBundle | null;
 }
 
-export function HeroSection({ leadPost, topPosts }: HeroSectionProps) {
+export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps) {
   if (!leadPost) return null;
 
   const leadUrl = leadPost.type === "BLOG" ? `/blog/${leadPost.slug}` : `/news/${leadPost.slug}`;
@@ -269,68 +271,125 @@ export function HeroSection({ leadPost, topPosts }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* COLUMN 3 (3 Cols): Live SERP Wire & Trending */}
+          {/* COLUMN 3 (3 Cols): Live Official Google Search Status Wire & Radar */}
           <div className="lg:col-span-3 flex flex-col border-t lg:border-t-0 lg:border-l border-border pt-6 lg:pt-0 lg:pl-6 space-y-5">
             <div className="pb-2.5 border-b border-border flex items-center justify-between">
               <span className="font-display text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
                 <Radio className="w-4 h-4 text-red-600 animate-pulse" />
-                Live News Wire
+                Google Status Wire
               </span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold border border-emerald-200 dark:border-emerald-800">
-                Real-Time
+                {liveRadar?.sourceLabel === "Google Status Feed" ? "Official Feed" : "Live Sync"}
               </span>
             </div>
 
             <div className="space-y-3 divide-y divide-border">
-              <div className="pt-1">
-                <div className="flex items-center justify-between text-xs text-red-600 dark:text-red-400 font-bold mb-1">
-                  <span>12:30 PM • Volatility</span>
-                  <span className="w-2 h-2 rounded-full bg-red-600" />
-                </div>
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-sm">
-                  E-commerce retail category pages reporting up to 34% SERP position volatility in US &amp; UK.
-                </p>
-              </div>
-
-              <div className="pt-3">
-                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-bold mb-1">
-                  <span>11:15 AM • Indexing</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                </div>
-                <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-sm">
-                  Google Search Console latency resolved for XML sitemap processing across European data centers.
-                </p>
-              </div>
+              {(liveRadar?.wireItems && liveRadar.wireItems.length > 0
+                ? liveRadar.wireItems
+                : topPosts.slice(0, 2).map((p) => ({
+                    id: p.id,
+                    category: p.category.name,
+                    dateLabel: p.publishedAt
+                      ? new Date(p.publishedAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          timeZone: "Asia/Kolkata",
+                        })
+                      : "Latest",
+                    title: p.title,
+                    summary: p.excerpt,
+                    isActive: true,
+                    href: p.type === "BLOG" ? `/blog/${p.slug}` : `/news/${p.slug}`,
+                  }))
+              ).map((item, idx) => {
+                const isExternal = item.href.startsWith("http");
+                return (
+                  <div key={item.id} className={idx === 0 ? "pt-1" : "pt-3"}>
+                    <div
+                      className={`flex items-center justify-between text-xs font-bold mb-1 ${
+                        item.isActive
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-slate-600 dark:text-slate-400"
+                      }`}
+                    >
+                      <span>
+                        {item.dateLabel} • {item.category}
+                      </span>
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          item.isActive ? "bg-red-600" : "bg-emerald-500"
+                        }`}
+                      />
+                    </div>
+                    {isExternal ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block group/wire"
+                      >
+                        <p className="font-semibold text-xs text-slate-900 dark:text-white group-hover/wire:text-red-600 transition-colors mb-0.5">
+                          {item.title}
+                        </p>
+                        <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-xs line-clamp-2">
+                          {item.summary}
+                        </p>
+                      </a>
+                    ) : (
+                      <Link href={item.href} className="block group/wire">
+                        <p className="font-semibold text-xs text-slate-900 dark:text-white group-hover/wire:text-red-600 transition-colors mb-0.5 line-clamp-2">
+                          {item.title}
+                        </p>
+                      </Link>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Active Algorithm Radar Quick Box */}
-            <div className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+            {/* Active Algorithm Radar Quick Box (Real Official Telemetry) */}
+            {liveRadar?.radar && (
+              <div className="p-4 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-md">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
+                    <span className="relative flex h-2 w-2">
+                      {liveRadar.radar.isActive && (
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                      )}
+                      <span
+                        className={`relative inline-flex rounded-full h-2 w-2 ${
+                          liveRadar.radar.isActive ? "bg-red-500" : "bg-emerald-500"
+                        }`}
+                      />
+                    </span>
+                    {liveRadar.radar.statusLabel}
                   </span>
-                  Active Radar
-                </span>
-                <span className="text-xs font-medium text-slate-400">Day 4</span>
-              </div>
+                  <span className="text-xs font-medium text-slate-400">
+                    {liveRadar.radar.dayInfo}
+                  </span>
+                </div>
 
-              <h4 className="font-serif font-bold text-base text-white mb-2">
-                Dec 2026 Core Update
-              </h4>
+                <h4 className="font-serif font-bold text-base text-white mb-2 leading-snug">
+                  {liveRadar.radar.title}
+                </h4>
 
-              <div className="w-full bg-slate-800 rounded-full h-2 mb-2.5 overflow-hidden">
-                <div className="bg-red-600 h-2 rounded-full w-2/5 animate-pulse" />
-              </div>
+                <div className="w-full bg-slate-800 rounded-full h-2 mb-2.5 overflow-hidden">
+                  <div
+                    className={`h-2 rounded-full transition-all ${
+                      liveRadar.radar.isActive ? "bg-red-600 animate-pulse" : "bg-emerald-500"
+                    }`}
+                    style={{ width: `${liveRadar.radar.progressPct}%` }}
+                  />
+                </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-300 pt-2 border-t border-slate-800">
-                <span>Volatility: 8.4/10</span>
-                <Link href="/updates" className="text-red-400 font-bold hover:underline">
-                  Timeline →
-                </Link>
+                <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-slate-800 gap-2">
+                  <span className="truncate">{liveRadar.radar.detailLine}</span>
+                  <Link href="/updates" className="text-red-400 font-bold hover:underline shrink-0">
+                    Timeline →
+                  </Link>
+                </div>
               </div>
-            </div>
+            )}
 
             {rightSidePosts && rightSidePosts.length > 0 && (
               <div className="pt-2 border-t border-border space-y-3.5">
