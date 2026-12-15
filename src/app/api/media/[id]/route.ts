@@ -29,6 +29,8 @@ export async function GET(
           "Content-Type": asset.mimeType || "image/webp",
           "Content-Length": String(asset.webpData.length),
           "Cache-Control": "public, max-age=31536000, immutable",
+          "CDN-Cache-Control": "public, s-maxage=31536000, immutable",
+          "Vercel-CDN-Cache-Control": "public, s-maxage=31536000, immutable",
           "X-Content-Type-Options": "nosniff",
         },
       });
