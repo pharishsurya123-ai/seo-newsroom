@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Activity, Calendar, ShieldCheck, Radio } from "lucide-react";
+import { ArrowRight, Activity, Calendar, CheckCircle2, Radio } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 
 interface UpdateItem {
@@ -67,83 +67,92 @@ export function GoogleUpdateTeaser({ updates }: GoogleUpdateTeaserProps) {
             </div>
           </div>
 
-          {/* 3 Clean Readout Cards */}
-          <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {updates.slice(0, 3).map((up) => {
-              const isRollingOut = up.status === "ROLLING_OUT";
-              const isAnnounced = up.status === "ANNOUNCED";
-              return (
-                <div
-                  key={up.id}
-                  className="group relative rounded-2xl p-6 bg-slate-900 text-white border border-slate-800 hover:border-red-500 transition-all duration-300 hover:shadow-xl flex flex-col justify-between overflow-hidden"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-4">
-                      <span className="text-xs font-bold uppercase tracking-wide px-2.5 py-0.5 rounded-md bg-red-950/80 text-red-300 border border-red-800/70">
-                        {up.type.replace("_", " ")}
-                      </span>
+          {/* 3 Clean Readout Cards (Dark Glowing Tray matching Telemetry UI) */}
+          <div className="relative z-10 rounded-2xl bg-[#050814] p-3.5 sm:p-5 border border-slate-800/90 shadow-inner">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {updates.slice(0, 3).map((up) => {
+                const isRollingOut = up.status === "ROLLING_OUT";
+                const isAnnounced = up.status === "ANNOUNCED";
 
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-0.5 rounded-full ${
-                          isRollingOut
-                            ? "bg-red-600/30 text-red-200 border border-red-500/70"
-                            : isAnnounced
-                              ? "bg-amber-500/20 text-amber-200 border border-amber-500/60"
-                              : "bg-slate-800 text-slate-300 border border-slate-700"
-                        }`}
-                      >
-                        {isRollingOut ? (
-                          <>
-                            <span className="relative flex h-2 w-2">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-                            </span>
-                            Live Rollout
-                          </>
-                        ) : isAnnounced ? (
-                          <>
-                            <span className="w-2 h-2 rounded-full bg-amber-400" />
-                            Scheduled
-                          </>
-                        ) : (
-                          <>
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                            Completed
-                          </>
-                        )}
-                      </span>
+                const cardFrameStyle = isRollingOut
+                  ? "border-red-500/85 shadow-[0_0_26px_-6px_rgba(239,68,68,0.45)] hover:border-red-400"
+                  : isAnnounced
+                    ? "border-amber-400/85 shadow-[0_0_26px_-6px_rgba(245,158,11,0.4)] hover:border-amber-300"
+                    : "border-emerald-500/80 shadow-[0_0_26px_-6px_rgba(16,185,129,0.38)] hover:border-emerald-400";
+
+                const statusPillStyle = isRollingOut
+                  ? "bg-red-950/90 text-red-200 border border-red-500/60"
+                  : isAnnounced
+                    ? "bg-amber-950/80 text-amber-300 border border-amber-500/50"
+                    : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/50";
+
+                return (
+                  <div
+                    key={up.id}
+                    className={`group relative rounded-2xl p-6 bg-gradient-to-b from-[#0B1221] to-[#070B16] text-white border transition-all duration-300 flex flex-col justify-between overflow-hidden ${cardFrameStyle}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-4">
+                        <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#8B0D22] text-white border border-red-600/50 shadow-sm">
+                          {up.type.replace("_", " ")}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${statusPillStyle}`}
+                        >
+                          {isRollingOut ? (
+                            <>
+                              <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+                              </span>
+                              Live Rollout
+                            </>
+                          ) : isAnnounced ? (
+                            <>
+                              <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                              Scheduled
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                              Completed
+                            </>
+                          )}
+                        </span>
+                      </div>
+
+                      <Link href={`/updates#${up.slug}`} className="block group/title">
+                        <h3 className="font-serif font-bold text-xl text-white group-hover/title:text-red-400 transition-colors mb-3 leading-snug">
+                          {up.name}
+                        </h3>
+                      </Link>
+
+                      <p className="text-sm text-slate-300 line-clamp-3 mb-5 leading-relaxed">
+                        <span className="text-[11px] text-red-400 uppercase block mb-1 font-bold tracking-wider">
+                          Official Status Summary:
+                        </span>
+                        {up.target}
+                      </p>
                     </div>
 
-                    <Link href={`/updates#${up.slug}`} className="block group/title">
-                      <h3 className="font-serif font-bold text-xl text-white group-hover/title:text-red-400 transition-colors mb-2.5 leading-snug">
-                        {up.name}
-                      </h3>
-                    </Link>
-
-                    <p className="text-sm text-slate-300 line-clamp-3 mb-5 leading-relaxed">
-                      <span className="text-xs text-red-400 uppercase block mb-0.5 font-bold tracking-wide">
-                        Official Status Summary:
+                    <div className="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-300 font-medium">
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-red-400" />
+                        {formatDate(up.releaseDate)}
                       </span>
-                      {up.target}
-                    </p>
+                      <Link
+                        href={`/updates#${up.slug}`}
+                        className="font-bold text-red-400 hover:text-white transition-colors inline-flex items-center gap-1 group/btn"
+                      >
+                        <span>Telemetry</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-red-500 group-hover/btn:text-white group-hover/btn:translate-x-1 transition-transform" />
+                      </Link>
+                    </div>
                   </div>
-
-                  <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300 font-medium">
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-red-400" />
-                      {formatDate(up.releaseDate)}
-                    </span>
-                    <Link
-                      href={`/updates#${up.slug}`}
-                      className="font-bold text-red-400 hover:text-white transition-colors inline-flex items-center gap-1 group/btn"
-                    >
-                      <span>Telemetry</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-red-500 group-hover/btn:text-white group-hover/btn:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           {/* Footer Status */}
