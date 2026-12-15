@@ -233,6 +233,12 @@ fbq('track', 'PageView');`,
           }}
         />
         {/* End Meta Pixel Code */}
+        {/* Google AdSense Verification & Auto Ads */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9757616826035837"
+          crossOrigin="anonymous"
+        />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-background text-foreground relative">
         <noscript>
