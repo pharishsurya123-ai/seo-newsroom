@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  AUTHOR
+}
+
+enum PostType {
+  NEWS
+  BLOG
+}
+
+enum PostStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CommentStatus {
+  PENDING
+  APPROVED
+  SPAM
+  REJECTED
+}
+
+enum MessageType {
+  CONTACT
+  WRITE_FOR_US
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(AUTHOR)
+  bio           String?
+  avatar        String?
+  twitter       String?
+  linkedin      String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  posts         Post[]
+  activityLogs  ActivityLog[]
+
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  color       String    @default("#C8102E")
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  posts       Post[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  posts     PostTag[]
+
+  @@map("tags")
+}
+
+model Post {
+  id              String         @id @default(cuid())
+  title           String
+  slug            String         @unique
+  excerpt         String
+  content         String
+  type            PostType       @default(NEWS)
+  status          PostStatus     @default(DRAFT)
+  featuredImage   String?
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
+  breaking        Boolean        @default(false)
+  featured        Boolean        @default(false)
+  isTamil         Boolean        @default(false)
+  views           Int            @default(0)
+  readTime        Int            @default(3)
+
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  ogImage         String?
+
+  authorId        String
+  author          User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  categoryId      String
+  category        Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  tags            PostTag[]
+  comments        Comment[]
+  pageViews       PageView[]
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([slug])
+  @@index([type, status])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([publishedAt])
+  @@map("posts")
+}
+
+model PostTag {
+  postId String
+  tagId  String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+  @@map("post_tags")
+}
+
+model Comment {
+  id            String        @id @default(cuid())
+  postId        String
+  post          Post          @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parentId      String?
+  parent        Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Comment[]     @relation("CommentReplies")
+
+  authorName    String
+  authorEmail   String
+  authorWebsite String?
+  content       String
+  status        CommentStatus @default(PENDING)
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([postId])
+  @@index([status])
+  @@map("comments")
+}
+
+model Subscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  verified       Boolean   @default(true)
+  subscribedAt   DateTime  @default(now())
+  unsubscribedAt DateTime?
+  source         String    @default("website_footer")
+
+  @@index([email])
+  @@map("subscribers")
+}
+
+model ContactMessage {
+  id        String      @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  type      MessageType @default(CONTACT)
+  read      Boolean     @default(false)
+  archived  Boolean     @default(false)
+  createdAt DateTime    @default(now())
+
+  @@index([type, read])
+  @@map("contact_messages")
+}
+
+model MediaAsset {
+  id           String    @id @default(cuid())
+  filename     String
+  url          String
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  altText      String?
+  uploadedById String?
+  createdAt    DateTime  @default(now())
+
+  @@map("media_assets")
+}
+
+model UpdateEntry {
+  id          String   @id @default(cuid())
+  name        String
+  releaseDate DateTime
+  type        String
+  status      String
+  target      String
+  summary     String
+  impactLevel String   @default("HIGH")
+  analysisUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([releaseDate])
+  @@map("update_entries")
+}
+
+model ToolUsage {
+  id              String   @id @default(cuid())
+  toolSlug        String
+  executionTimeMs Int      @default(0)
+  userAgent       String?
+  ipHash          String?
+  createdAt       DateTime @default(now())
+
+  @@index([toolSlug])
+  @@index([createdAt])
+  @@map("tool_usages")
+}
+
+model PageView {
+  id         String   @id @default(cuid())
+  postId     String?
+  post       Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+  path       String
+  referrer   String?
+  userAgent  String?
+  deviceType String?  @default("desktop")
+  createdAt  DateTime @default(now())
+
+  @@index([postId])
+  @@index([path])
+  @@index([createdAt])
+  @@map("page_views")
+}
+
+model Setting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("activity_logs")
+}

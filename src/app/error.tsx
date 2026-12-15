@@ -1,0 +1,56 @@
+"use client";
+
+import React, { useEffect } from "react";
+import Link from "next/link";
+import { AlertTriangle, RefreshCw, Home } from "lucide-react";
+
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  useEffect(() => {
+    console.error("Application error boundary triggered:", error);
+  }, [error]);
+
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center py-16 px-4">
+      <div className="max-w-md w-full text-center space-y-6 bg-card border border-border p-8 sm:p-10 rounded-2xl shadow-xl">
+        <div className="w-16 h-16 rounded-full bg-rose-500/10 text-rose-600 flex items-center justify-center mx-auto">
+          <AlertTriangle className="w-8 h-8" />
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-xs font-mono font-bold uppercase tracking-wider text-rose-600">
+            HTTP 500 — Server Incident
+          </span>
+          <h1 className="font-serif font-black text-3xl text-foreground tracking-tight">
+            Unexpected Pipeline Error
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Our newsroom telemetry captured an unexpected exception. Our search engineering team has been automatically alerted.
+          </p>
+        </div>
+
+        <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button
+            onClick={() => reset()}
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-accent text-white font-semibold text-xs hover:bg-accent-hover transition-colors shadow flex items-center justify-center gap-1.5"
+          >
+            <RefreshCw className="w-4 h-4" />
+            <span>Retry Operation</span>
+          </button>
+          <Link
+            href="/"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Home className="w-4 h-4" />
+            <span>Back to Front Page</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

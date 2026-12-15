@@ -1,0 +1,267 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         String        @default("AUTHOR") // ADMIN, EDITOR, AUTHOR
+  avatar       String?
+  bio          String?
+  twitter      String?
+  linkedin     String?
+  posts        Post[]
+  activityLogs ActivityLog[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([email])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  color       String   @default("#C8102E")
+  order       Int      @default(0)
+  posts       Post[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+}
+
+model Tag {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  posts     PostTag[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([slug])
+}
+
+model Post {
+  id              String      @id @default(cuid())
+  title           String
+  slug            String      @unique
+  excerpt         String
+  content         String      // Rich text HTML/JSON
+  type            String      @default("NEWS") // NEWS, BLOG
+  status          String      @default("PUBLISHED") // DRAFT, SCHEDULED, PUBLISHED
+  featured        Boolean     @default(false)
+  breaking        Boolean     @default(false)
+  isTamil         Boolean     @default(false)
+  featuredImage            String?
+  featuredImageAlt         String?
+  featuredImageSource      String?
+  featuredImageAttribution String?
+  featuredPixabayId        String?
+  readTime                 Int         @default(4) // In minutes
+  views           Int         @default(0)
+  publishedAt     DateTime?   @default(now())
+  scheduledAt     DateTime?
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  ogImage         String?
+
+  authorId        String
+  author          User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  categoryId      String
+  category        Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  tags            PostTag[]
+  comments        Comment[]
+  pageViews       PageView[]
+  images          PostImage[]
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([slug])
+  @@index([type])
+  @@index([status])
+  @@index([categoryId])
+  @@index([publishedAt])
+  @@index([breaking])
+  @@index([featured])
+}
+
+model PostTag {
+  id     String @id @default(cuid())
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tagId  String
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, tagId])
+  @@index([postId])
+  @@index([tagId])
+}
+
+model Comment {
+  id            String    @id @default(cuid())
+  postId        String
+  post          Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorName    String
+  authorEmail   String
+  authorWebsite String?
+  content       String
+  status        String    @default("PENDING") // PENDING, APPROVED, SPAM
+  parentId      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([postId])
+  @@index([status])
+}
+
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  status    String   @default("ACTIVE") // ACTIVE, UNSUBSCRIBED
+  source    String   @default("homepage")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
+model ContactMessage {
+  id         String   @id @default(cuid())
+  type       String   @default("CONTACT") // CONTACT, WRITE_FOR_US
+  name       String
+  email      String
+  subject    String?
+  message    String
+  pitchTopic String?
+  sampleUrls String?
+  status     String   @default("UNREAD") // UNREAD, READ, ARCHIVED
+  createdAt  DateTime @default(now())
+
+  @@index([type])
+  @@index([status])
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  filename     String
+  url          String
+  mimeType     String   @default("image/jpeg")
+  size         Int      @default(0)
+  altText      String?
+  width        Int?
+  height       Int?
+  source       String   @default("upload") // pixabay, upload, local
+  externalId   String?
+  sourceUrl    String?
+  attribution  String?
+  photographer String?
+  webpData     Bytes?
+  createdAt    DateTime @default(now())
+
+  @@index([externalId])
+}
+
+model PostImage {
+  id              String   @id @default(cuid())
+  postId          String
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  role            String   @default("inline") // featured, inline
+  sectionHeading  String?
+  sectionIndex    Int      @default(0)
+  url             String
+  sourceUrl       String?
+  altText         String
+  pixabayId       String?
+  photographer    String?
+  photographerUrl String?
+  attribution     String?
+  source          String   @default("pixabay") // pixabay, manual
+  width           Int?
+  height          Int?
+  createdAt       DateTime @default(now())
+
+  @@index([postId])
+  @@index([pixabayId])
+}
+
+model UpdateEntry {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  releaseDate   DateTime
+  type          String   @default("CORE") // CORE, HELPFUL_CONTENT, SPAM, REVIEWS, AI_SEARCH
+  status        String   @default("COMPLETED") // ROLLING_OUT, COMPLETED, ANNOUNCED
+  target        String   // e.g. "Low quality search results, mass-produced content"
+  impactSummary String
+  fullAnalysis  String?
+  officialUrl   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([slug])
+  @@index([releaseDate])
+}
+
+model ToolUsage {
+  id              String   @id @default(cuid())
+  toolSlug        String
+  userAgent       String?
+  ipHash          String?
+  executionTimeMs Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  @@index([toolSlug])
+  @@index([createdAt])
+}
+
+model PageView {
+  id         String   @id @default(cuid())
+  postId     String?
+  post       Post?    @relation(fields: [postId], references: [id], onDelete: SetNull)
+  path       String
+  referrer   String?
+  userAgent  String?
+  deviceType String   @default("desktop") // desktop, mobile, tablet
+  createdAt  DateTime @default(now())
+
+  @@index([postId])
+  @@index([path])
+  @@index([createdAt])
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([key])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   // e.g. "CREATE_POST", "APPROVE_COMMENT", "UPDATE_SETTINGS"
+  entityType String   // "Post", "Comment", "Setting", etc.
+  entityId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

@@ -1,0 +1,320 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 210 25% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 25% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 25% 8%;
+    --primary: 350 85% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 14% 96%;
+    --secondary-foreground: 210 25% 15%;
+    --muted: 210 14% 96%;
+    --muted-foreground: 210 13% 34%;
+    --accent: 350 85% 42%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 14% 87%;
+    --input: 210 14% 87%;
+    --ring: 350 85% 42%;
+    --radius: 0.375rem;
+  }
+
+  .dark {
+    --background: 215 28% 9%;
+    --foreground: 210 20% 98%;
+    --card: 215 25% 12%;
+    --card-foreground: 210 20% 98%;
+    --popover: 215 25% 12%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 350 85% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 25% 16%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 215 25% 16%;
+    --muted-foreground: 215 15% 65%;
+    --accent: 350 85% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 215 20% 20%;
+    --input: 215 20% 20%;
+    --ring: 350 85% 52%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-[#F8FAFC] text-slate-900 antialiased selection:bg-accent selection:text-white dark:bg-[#070A10] dark:text-slate-100;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  .dark body {
+    background-color: #070a10;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.35);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 150, 150, 0.55);
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Newspaper editorial headline flourish */
+.headline-serif {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-feature-settings: "liga" 1;
+}
+
+/* Rich text article content & TipTap ProseMirror editor styling */
+.article-prose {
+  @apply font-sans text-slate-800 dark:text-slate-200 text-[16px] sm:text-[17px] leading-[1.78];
+}
+.article-prose h1 {
+  @apply font-serif text-3xl md:text-4xl font-black mt-6 mb-4 text-foreground tracking-tight;
+}
+.article-prose h2 {
+  @apply font-serif text-2xl md:text-3xl font-bold mt-8 mb-3.5 text-foreground border-b border-border pb-2;
+}
+.article-prose h3 {
+  @apply font-serif text-xl md:text-2xl font-semibold mt-6 mb-2.5 text-foreground;
+}
+.article-prose p {
+  @apply mb-4 leading-[1.78];
+}
+.article-prose ul {
+  @apply list-disc pl-6 mb-5 space-y-1.5;
+}
+.article-prose ol {
+  @apply list-decimal pl-6 mb-5 space-y-1.5;
+}
+.article-prose li > p {
+  @apply mb-1;
+}
+.article-prose hr {
+  @apply my-6 border-t border-border;
+}
+.article-prose blockquote {
+  @apply border-l-4 border-accent pl-5 my-5 italic text-muted-foreground bg-soft/50 dark:bg-muted/30 py-3 rounded-r;
+}
+.article-prose pre {
+  @apply bg-ink-900 text-ink-50 p-4 rounded-lg my-5 overflow-x-auto text-sm font-mono border border-border;
+}
+.article-prose code {
+  @apply font-mono text-sm bg-muted px-1.5 py-0.5 rounded text-accent;
+}
+.article-prose pre code {
+  @apply bg-transparent p-0 text-inherit;
+}
+.article-prose table {
+  @apply w-full border-collapse my-5 text-sm;
+}
+.article-prose figure.seo-article-figure {
+  @apply my-7 rounded-2xl overflow-hidden bg-muted/30 border border-border/70 p-2 sm:p-3;
+}
+.article-prose figure.seo-article-figure img {
+  @apply w-full h-auto max-h-[460px] rounded-xl object-cover shadow-sm;
+}
+.article-prose figure.seo-article-figure figcaption {
+  @apply text-xs text-muted-foreground mt-2.5 text-center px-2;
+}
+.article-prose th,
+.article-prose td {
+  @apply border border-border p-3 text-left align-top;
+}
+.article-prose th {
+  @apply bg-muted font-semibold;
+}
+.ProseMirror {
+  outline: none;
+  min-height: 440px;
+}
+.ProseMirror > :first-child {
+  margin-top: 0;
+}
+.ProseMirror .selectedCell {
+  background-color: rgba(200, 16, 46, 0.08);
+}
+
+/* Liquid UI & Glassmorphism Design */
+.liquid-glass {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(225, 29, 72, 0.15);
+  box-shadow: 0 10px 30px -10px rgba(200, 16, 46, 0.08);
+}
+
+.dark .liquid-glass {
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4);
+}
+
+.liquid-card {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.liquid-card:hover {
+  transform: translateY(-3px) scale(1.008);
+  border-color: rgba(225, 29, 72, 0.35);
+  box-shadow: 0 15px 35px -5px rgba(200, 16, 46, 0.15);
+}
+
+.liquid-border {
+  position: relative;
+}
+
+.liquid-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.4), transparent, rgba(99, 102, 241, 0.3));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Print Dossier Optimization for PDF Downloads */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  header, footer, nav, .print\:hidden, [role="navigation"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+    font-size: 10.5pt !important;
+  }
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+}
+
+/* Automatic Seasonal Festival Mascot Walk & Stride Animations */
+@keyframes festival-walk {
+  0% {
+    transform: translate3d(-280px, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(100vw + 280px), 0, 0);
+  }
+}
+
+@keyframes festival-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes festival-stride-a {
+  0%, 100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes festival-stride-b {
+  0%, 100% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes festival-fall {
+  0% {
+    transform: translate3d(0, -16px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(18px, 88vh, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+.animate-festival-walk {
+  animation: festival-walk 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-festival-bob {
+  animation: festival-bob 0.75s ease-in-out infinite;
+}
+
+.animate-festival-leg-a {
+  transform-box: view-box;
+  animation: festival-stride-a 0.75s ease-in-out infinite;
+}
+
+.animate-festival-leg-b {
+  transform-box: view-box;
+  animation: festival-stride-b 0.75s ease-in-out infinite;
+}
+
+.animate-festival-fall {
+  animation: festival-fall linear infinite;
+}

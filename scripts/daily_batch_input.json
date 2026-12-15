@@ -1,0 +1,244 @@
+[
+  {
+    "topic": "Google Preannounces December 2026 Core Update for Complex Conversational Queries and Personalization",
+    "focusKeyword": "Google December 2026 core update",
+    "secondaryKeywords": [
+      "Google Search Status Dashboard core update",
+      "November 2026 core update recovery",
+      "conversational query ranking update"
+    ],
+    "lsiKeywords": [
+      "SERP volatility",
+      "personalized search results",
+      "Search Ranking Hub",
+      "GSC baseline annotation",
+      "helpful content signals"
+    ],
+    "searchIntent": "News / Informational",
+    "keywordDifficulty": "Medium KD (34)",
+    "categorySlug": "google-updates",
+    "type": "NEWS",
+    "isTamil": false,
+    "featured": true,
+    "breaking": true,
+    "featuredImage": "/images/posts/google-december-2026-core-update-preannouncement.jpg",
+    "imageAltText": "Analyst workstation with holographic search ranking bar charts and algorithm pulse metrics for Google December 2026 core update"
+  },
+  {
+    "topic": "Google Search Console Rolls Out Clicks, CTR, and AI Query Groups for AI Overviews and AI Mode",
+    "focusKeyword": "Google Search Console AI Overviews clicks",
+    "secondaryKeywords": [
+      "GSC AI Mode CTR reporting",
+      "AI query groups Search Console",
+      "AI impression share metric"
+    ],
+    "lsiKeywords": [
+      "Generative AI performance report",
+      "Search Console Insights",
+      "cross-property dashboards",
+      "AI citation tracking",
+      "zero-click attribution"
+    ],
+    "searchIntent": "News / Analytical",
+    "keywordDifficulty": "Low-Medium KD (26)",
+    "categorySlug": "ai-search",
+    "type": "NEWS",
+    "isTamil": false,
+    "featured": false,
+    "breaking": true,
+    "featuredImage": "/images/posts/gsc-ai-overviews-clicks-ctr-reporting.jpg",
+    "imageAltText": "Modern analytics studio monitor showing Search Console AI Overviews click and CTR trend visualizations"
+  },
+  {
+    "topic": "Search Central Live Zurich Highlights Universal Cart Protocol and Shopping Graph Feeds for Agentic Commerce",
+    "focusKeyword": "Universal Cart Protocol agentic commerce SEO",
+    "secondaryKeywords": [
+      "Google Shopping Graph structured data",
+      "Search Central Live Zurich 2026",
+      "AI shopping agent feeds"
+    ],
+    "lsiKeywords": [
+      "GTIN attributes",
+      "Product schema JSON-LD",
+      "Merchant Center feeds",
+      "autonomous shopping agents",
+      "open web commerce"
+    ],
+    "searchIntent": "News / Commercial Investigation",
+    "keywordDifficulty": "Low KD (18)",
+    "categorySlug": "ai-search",
+    "type": "NEWS",
+    "isTamil": false,
+    "featured": false,
+    "breaking": true,
+    "featuredImage": "/images/posts/universal-cart-protocol-agentic-commerce-seo.jpg",
+    "imageAltText": "Bright ecommerce studio laptop displaying product grid with holographic shopping cart and AI agent nodes"
+  },
+  {
+    "topic": "Google Updates Robots.txt Documentation for RFC 9309 HTTP 429 and 5xx Crawler Rate-Limiting",
+    "focusKeyword": "Google robots.txt HTTP 429 RFC 9309",
+    "secondaryKeywords": [
+      "Googlebot 429 error handling",
+      "robots.txt 5xx crawl budget",
+      "Search Central robots.txt update"
+    ],
+    "lsiKeywords": [
+      "crawl rate limiting",
+      "temporary fetch blocks",
+      "server response codes",
+      "Googlebot fetch behavior",
+      "indexation protection"
+    ],
+    "searchIntent": "News / Technical Informational",
+    "keywordDifficulty": "Low KD (15)",
+    "categorySlug": "technical-seo",
+    "type": "NEWS",
+    "isTamil": false,
+    "featured": false,
+    "breaking": true,
+    "featuredImage": "/images/posts/google-robots-txt-rfc-9309-429-update.jpg",
+    "imageAltText": "Software engineering dual-monitor desk with holographic crawler bot and HTTP rate-limit shield pathways"
+  },
+  {
+    "topic": "Query Fan-Out Optimization: How to Structure Sub-Intent Content for Google AI Overviews and RAG Grounding",
+    "focusKeyword": "query fan-out optimization AI Overviews",
+    "secondaryKeywords": [
+      "RAG grounding Google Search",
+      "Supersession-Decay Filtering SEO",
+      "sub-intent passage citability"
+    ],
+    "lsiKeywords": [
+      "Gemini search grounding",
+      "conversational search fan-out",
+      "structured answer blocks",
+      "topical entity coverage",
+      "AI citation share"
+    ],
+    "searchIntent": "Informational / How-To",
+    "keywordDifficulty": "Low KD (21)",
+    "categorySlug": "ai-search",
+    "type": "BLOG",
+    "isTamil": false,
+    "featured": false,
+    "breaking": false,
+    "featuredImage": "/images/posts/query-fan-out-optimization-ai-overviews.jpg",
+    "imageAltText": "Digital strategist at iMac with glowing emerald holographic query fan-out tree linking search icon to content cards"
+  },
+  {
+    "topic": "How to Fix INP Under 200ms Using Route-Level Code Splitting, Web Workers, and Streaming SSR",
+    "focusKeyword": "fix INP under 200ms Next.js",
+    "secondaryKeywords": [
+      "Core Web Vitals INP optimization 2026",
+      "CrUX 75th percentile responsiveness",
+      "reduce main thread JavaScript blocking"
+    ],
+    "lsiKeywords": [
+      "Interaction to Next Paint",
+      "route-level code splitting",
+      "island architecture",
+      "third-party script pruning",
+      "Long Tasks API"
+    ],
+    "searchIntent": "Informational / Technical Tutorial",
+    "keywordDifficulty": "Low-Medium KD (27)",
+    "categorySlug": "technical-seo",
+    "type": "BLOG",
+    "isTamil": false,
+    "featured": false,
+    "breaking": false,
+    "featuredImage": "/images/posts/fix-inp-under-200ms-nextjs-island-architecture.jpg",
+    "imageAltText": "Web performance engineering desk with Core Web Vitals speed gauges and holographic millisecond stopwatch badge"
+  },
+  {
+    "topic": "llms.txt vs Raw HTML Ingestion: What 2026 AI Scraper Telemetry Reveals About GPTBot and ClaudeBot",
+    "focusKeyword": "llms.txt SEO impact AI crawlers",
+    "secondaryKeywords": [
+      "does llms.txt improve AI citations",
+      "GPTBot ClaudeBot PerplexityBot crawling",
+      "llms-full.txt documentation standard"
+    ],
+    "lsiKeywords": [
+      "business-to-agent infrastructure",
+      "Markdown delivery for LLMs",
+      "AI bot robots.txt rules",
+      "zero-click retrieval",
+      "structured documentation index"
+    ],
+    "searchIntent": "Informational / Comparative Analysis",
+    "keywordDifficulty": "Low KD (22)",
+    "categorySlug": "technical-seo",
+    "type": "BLOG",
+    "isTamil": false,
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "Constraint-Based Long-Tail Keywords for Ecommerce: Winning Product Citations in AI Shopping Results",
+    "focusKeyword": "constraint long-tail ecommerce SEO",
+    "secondaryKeywords": [
+      "ecommerce AI Overviews optimization",
+      "problem-aware product page keywords",
+      "Product AggregateRating Offer schema"
+    ],
+    "lsiKeywords": [
+      "buyer-intent modifiers",
+      "comparison matrix tables",
+      "niche use-case landing pages",
+      "rich snippet eligibility",
+      "high-converting product SEO"
+    ],
+    "searchIntent": "Commercial / Strategy Guide",
+    "keywordDifficulty": "Low KD (19)",
+    "categorySlug": "content-on-page",
+    "type": "BLOG",
+    "isTamil": false,
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "தமிழ் வாய்ஸ் தேடல் மற்றும் Google AI Overviews-இல் உங்கள் இணையதளம் முதலிடம் பெற AEO வழிகாட்டி (2026)",
+    "focusKeyword": "Tamil voice search AI Overviews SEO",
+    "secondaryKeywords": [
+      "Tamil AEO optimization guide",
+      "Tamil conversational keywords SEO",
+      "Google AI Mode Tamil ranking"
+    ],
+    "lsiKeywords": [
+      "FAQ Schema Tamil",
+      "Regional Indic SEO",
+      "featured snippets Tamil",
+      "E-E-A-T trust signals",
+      "pillar cluster model"
+    ],
+    "searchIntent": "Informational / Regional Tutorial",
+    "keywordDifficulty": "Low KD (12)",
+    "categorySlug": "tamil",
+    "type": "BLOG",
+    "isTamil": true,
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "தமிழ்நாடு உள்ளூர் வணிகங்களுக்கான Local SEO மற்றும் WhatsApp Conversion Funnel: Map Pack-இல் முதல் இடம் பெறுவது எப்படி?",
+    "focusKeyword": "Tamil Nadu local SEO Google Business Profile",
+    "secondaryKeywords": [
+      "Chennai Coimbatore Google Map Pack SEO",
+      "local business schema Tamil",
+      "WhatsApp funnel local SEO"
+    ],
+    "lsiKeywords": [
+      "NAP consistency",
+      "customer review keywords",
+      "hyper-local landing pages",
+      "GBP attributes optimization",
+      "mobile-first local search"
+    ],
+    "searchIntent": "Commercial / Local SEO Guide",
+    "keywordDifficulty": "Low KD (14)",
+    "categorySlug": "tamil",
+    "type": "BLOG",
+    "isTamil": true,
+    "featured": false,
+    "breaking": false
+  }
+]

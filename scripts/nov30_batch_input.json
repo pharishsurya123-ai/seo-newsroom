@@ -1,0 +1,252 @@
+[
+  {
+    "topic": "Google Search Console Generative AI Click Data Reports: How to Track AIO Traffic in 2026",
+    "focusKeyword": "google search console generative ai click data",
+    "secondaryKeywords": [
+      "track ai overview clicks search console",
+      "google search console ai mode reporting",
+      "measure zero click ai search ctr"
+    ],
+    "lsiKeywords": [
+      "Search Analytics API filters",
+      "AI Overviews impressions",
+      "organic click attribution",
+      "search appearance telemetry",
+      "informational query clicks"
+    ],
+    "searchIntent": "Breaking Search Console Analytics Guide",
+    "keywordDifficulty": "Low-KD Fresh Update Query",
+    "categorySlug": "google-updates",
+    "type": "NEWS",
+    "isTamil": false,
+    "featuredImage": "/images/posts/gsc-generative-ai-click-data-cover.jpg",
+    "imageAltText": "Google Search Console Generative AI Click Data Analytics Graphic",
+    "featured": true,
+    "breaking": true
+  },
+  {
+    "topic": "Google December 2026 Core Update Preparation: Navigating Pre-Rollout Ranking Calm & Volatility",
+    "focusKeyword": "google december 2026 core update preparation",
+    "secondaryKeywords": [
+      "google search ranking volatility november 2026",
+      "december core update complex queries",
+      "core algorithm update recovery checklist"
+    ],
+    "lsiKeywords": [
+      "personalization ranking signals",
+      "E-E-A-T sitewide quality",
+      "November 2026 core rollover",
+      "SERP turbulence trackers",
+      "helpful content consolidation"
+    ],
+    "searchIntent": "Breaking Algorithm News & Readiness Playbook",
+    "keywordDifficulty": "Low-to-Medium KD Timely Query",
+    "categorySlug": "google-updates",
+    "type": "NEWS",
+    "isTamil": false,
+    "featuredImage": "/images/posts/google-ranking-volatility-calm-before-storm-cover.jpg",
+    "imageAltText": "Google December 2026 Core Update Volatility Barometer Graphic",
+    "featured": false,
+    "breaking": true
+  },
+  {
+    "topic": "Google Updates 404 vs 410 Crawl Frequency Docs: When Deleted Pages Hurt Search Crawling",
+    "focusKeyword": "google 404 vs 410 status code crawl frequency",
+    "secondaryKeywords": [
+      "when to fix 404 errors seo",
+      "google sitemaps 404 documentation update",
+      "410 gone crawl budget optimization"
+    ],
+    "lsiKeywords": [
+      "soft 404 errors",
+      "URL removal requests",
+      "broken internal backlinks",
+      "Search Console indexing report",
+      "HTTP status header hygiene"
+    ],
+    "searchIntent": "Technical SEO Status Code Clarification",
+    "keywordDifficulty": "Low-KD Specific Technical Query",
+    "categorySlug": "technical-seo",
+    "type": "NEWS",
+    "isTamil": false,
+    "featuredImage": "/images/posts/google-404-vs-410-crawl-note-cover.jpg",
+    "imageAltText": "Google HTTP 404 vs 410 Crawl Routing Architecture Graphic",
+    "featured": false,
+    "breaking": true
+  },
+  {
+    "topic": "Google AI Mode Multiple Image Uploads & Visual Follow-Ups: Visual SEO Strategy for 2027",
+    "focusKeyword": "google ai mode multiple image uploads seo",
+    "secondaryKeywords": [
+      "google visual search ask follow up button",
+      "multimodal ai search optimization 2027",
+      "product photo seo for google lens ai"
+    ],
+    "lsiKeywords": [
+      "high resolution structured images",
+      "ImageObject schema markup",
+      "multimodal query fan out",
+      "visual comparison carousels",
+      "contextual alt attributes"
+    ],
+    "searchIntent": "Breaking AI Mode Product & Visual SEO News",
+    "keywordDifficulty": "Low-KD Emerging AI Query",
+    "categorySlug": "ai-search",
+    "type": "NEWS",
+    "isTamil": false,
+    "featuredImage": "/images/posts/google-ai-mode-multiple-image-uploads-cover.jpg",
+    "imageAltText": "Google AI Mode Multi-Image Visual Search Prism Graphic",
+    "featured": false,
+    "breaking": true
+  },
+  {
+    "topic": "AI Citation Decay Explained: How to Diagnose & Recover Lost Brand Mentions in ChatGPT & AI Overviews",
+    "focusKeyword": "ai citation decay seo recovery guide",
+    "secondaryKeywords": [
+      "why brand citations drop in chatgpt",
+      "recover lost google ai overview links",
+      "semrush ai visibility tracking strategy"
+    ],
+    "lsiKeywords": [
+      "content freshness decay",
+      "answer engine optimization",
+      "entity corroboration signals",
+      "first party benchmark updates",
+      "LLM retrieval drift"
+    ],
+    "searchIntent": "In-Depth GEO Diagnostic & Recovery Tutorial",
+    "keywordDifficulty": "Low-KD Emerging GEO Concept",
+    "categorySlug": "ai-search",
+    "type": "BLOG",
+    "isTamil": false,
+    "featuredImage": "/images/posts/ai-citation-decay-recovery-cover.jpg",
+    "imageAltText": "AI Citation Decay Recovery Staircase Graphic - SEO Newsroom",
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "Why UGC & Social Citations Surged 52% in Google AI Search While Dropping 44% in ChatGPT",
+    "focusKeyword": "social media ugc citations google ai vs chatgpt",
+    "secondaryKeywords": [
+      "reddit ugc impact ai overviews",
+      "chatgpt vs google ai citation sources",
+      "forum brand authority seo strategy"
+    ],
+    "lsiKeywords": [
+      "user generated content trust",
+      "first-hand community proof",
+      "E-E-A-T experience signals",
+      "brand mention velocity",
+      "generative search source mix"
+    ],
+    "searchIntent": "Data-Backed Search Industry Analysis",
+    "keywordDifficulty": "Low-KD Comparative Study Query",
+    "categorySlug": "case-studies",
+    "type": "BLOG",
+    "isTamil": false,
+    "featuredImage": "/images/posts/social-ugc-ai-citations-growth-cover.jpg",
+    "imageAltText": "Social Media & UGC AI Search Citation Network Graphic",
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "10 Proven Link Building Tactics to Earn High-Authority Editorial Backlinks in 2027",
+    "focusKeyword": "how to build high authority editorial backlinks 2027",
+    "secondaryKeywords": [
+      "white hat link building strategies 2027",
+      "digital pr original data backlinks",
+      "toxic backlink audit clean anchor ratio"
+    ],
+    "lsiKeywords": [
+      "referring domains authority",
+      "linkable interactive tools",
+      "dofollow contextual placement",
+      "broken link reclamation",
+      "entity co-citation signals"
+    ],
+    "searchIntent": "Comprehensive Actionable Backlink Guide",
+    "keywordDifficulty": "Medium-KD Long-Tail Strategy",
+    "categorySlug": "content-on-page",
+    "type": "BLOG",
+    "isTamil": false,
+    "featuredImage": "/images/posts/high-authority-backlinks-2027-cover.jpg",
+    "imageAltText": "Editorial Backlink Chain Architecture Graphic - SEO Newsroom",
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "Scaling AI Agents for Answer Engine Optimization (AEO): 7 Technical Checks Before Automating Content",
+    "focusKeyword": "scaling ai agents for answer engine optimization aeo",
+    "secondaryKeywords": [
+      "agentic seo workflows quality control",
+      "avoid scaled content abuse penalty",
+      "ai agent editorial human oversight checklist"
+    ],
+    "lsiKeywords": [
+      "information gain verification",
+      "schema graph automation",
+      "duplicate cannibalization audit",
+      "factuality verification workflow",
+      "Google spam policy compliance"
+    ],
+    "searchIntent": "Enterprise AI Workflow Blueprint",
+    "keywordDifficulty": "Low-KD Technical Workflow Query",
+    "categorySlug": "ai-search",
+    "type": "BLOG",
+    "isTamil": false,
+    "featuredImage": "/images/posts/aeo-ai-agents-readiness-2027-cover.jpg",
+    "imageAltText": "Scaling Autonomous AI Agents for AEO Architecture Graphic",
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "E-Commerce SEO Blueprint for 2027: 8 Steps to Rank Product Pages in Google & AI Shopping Agents",
+    "focusKeyword": "ecommerce seo checklist product schema ai shopping",
+    "secondaryKeywords": [
+      "rank product pages in ai shopping agents",
+      "google merchant center seo optimization",
+      "faceted navigation canonical setup"
+    ],
+    "lsiKeywords": [
+      "Product Offer AggregateRating schema",
+      "category page thin content fix",
+      "Core Web Vitals INP checkout",
+      "real buyer review credibility",
+      "JSON-LD price availability feed"
+    ],
+    "searchIntent": "Commercial & Technical E-Commerce Guide",
+    "keywordDifficulty": "Low-to-Medium KD High-Intent",
+    "categorySlug": "technical-seo",
+    "type": "BLOG",
+    "isTamil": false,
+    "featuredImage": "/images/posts/ecommerce-seo-ai-visibility-cover.jpg",
+    "imageAltText": "E-Commerce Product Schema & AI Shopping Visibility Graphic",
+    "featured": false,
+    "breaking": false
+  },
+  {
+    "topic": "Google Search Console AI Clicks & 404/410 Crawl Budget: தமிழ் இணையதளங்களுக்கான A-to-Z வழிகாட்டி",
+    "focusKeyword": "google search console ai clicks 404 410 tamil seo",
+    "secondaryKeywords": [
+      "tamil seo ranking tips 2026 2027",
+      "google core update tamil guide",
+      "technical seo 404 error fix tamil"
+    ],
+    "lsiKeywords": [
+      "Googlebot crawl rate optimization",
+      "AI Overviews Tamil search traffic",
+      "XML sitemap clean URLs",
+      "E-E-A-T Tamil content trust",
+      "Internal linking structure"
+    ],
+    "searchIntent": "Tamil Bilingual Technical & Search Console Guide",
+    "keywordDifficulty": "Low-KD High-Intent Tamil SEO",
+    "categorySlug": "tamil",
+    "type": "BLOG",
+    "isTamil": true,
+    "featuredImage": "/images/posts/tamil-seo-gsc-ai-clicks-410-cover.jpg",
+    "imageAltText": "Tamil SEO Google Search Console AI Clicks & 404/410 Crawl Guide Graphic",
+    "featured": false,
+    "breaking": false
+  }
+]

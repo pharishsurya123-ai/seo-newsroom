@@ -1,0 +1,50 @@
+name: Daily 6PM Live Trends 5-Blog Auto Publisher
+
+on:
+  schedule:
+    # Runs every day at 12:30 UTC = 6:00 PM IST
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run Live Google Trends & Keyword 5-Blog Publisher
+        env:
+          DATABASE_URL: "file:./dev.db"
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NEXT_PUBLIC_APP_URL: "https://seo-newsroom.vercel.app"
+        run: npx tsx scripts/publish_daily_5.ts
+
+      - name: Commit updated SQLite database
+        run: |
+          git config user.name "SEO Newsroom Bot"
+          git config user.email "bot@seo-newsroom.vercel.app"
+          git add prisma/dev.db
+          git diff --cached --quiet || git commit -m "chore: daily 6pm live trends publish [skip ci]"
+          git push
+
+      - name: Deploy to Vercel Production
+        env:
+          VERCEL_ORG_ID: "team_4ErXSm7zAAq6fZYcQDBFtUOS"
+          VERCEL_PROJECT_ID: "prj_FqkzPmkwXXY5PkwQTPcWwura4rkj"
+        run: npx vercel --prod --yes --token="${{ secrets.VERCEL_TOKEN }}"
