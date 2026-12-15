@@ -71,7 +71,7 @@
 ### B. Automated Publishing, Indexing & Tracking
 - **Auto-Publisher & Trends:** `src/lib/live-trends-publisher.ts`, `src/lib/seo-trends.ts`, `src/lib/groq-generator.ts`, `src/lib/topic-cover-generator.ts`
 - **Automated URL Indexing:** `src/lib/indexing.ts`
-- **Analytics / Pixel / Ads:** Meta Pixel ID `1166331616465703` & Google AdSense verification script (`ca-pub-9757616826035837`) integrated in `src/app/layout.tsx` `<head>`
+- **Analytics / Pixel / Ads:** Meta Pixel ID `1166331616465703`, Google AdSense (`ca-pub-9757616826035837`), and Google Tag (`GTM-5T8MN66N`) integrated in `src/app/layout.tsx` `<head>`
 - **IST Festival Mascot:** `src/components/public/FestivalMascot.tsx` + `src/lib/festivals.ts` (automatically renders seasonal overlays/animations by IST calendar date without manual edits)
 
 ### C. Blog & Topic Clusters

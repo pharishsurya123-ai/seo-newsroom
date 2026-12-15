@@ -239,6 +239,18 @@ fbq('track', 'PageView');`,
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9757616826035837"
           crossOrigin="anonymous"
         />
+        {/* Google Tag / GA4 (GTM-5T8MN66N) */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-5T8MN66N"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+          }}
+        />
       </head>
       <body className="min-h-screen flex flex-col font-sans bg-background text-foreground relative">
         <noscript>
