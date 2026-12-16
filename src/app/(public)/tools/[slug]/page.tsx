@@ -32,15 +32,27 @@ interface Props {
   params: { slug: string };
 }
 
+const NON_SEO_TOOL_SLUGS = new Set([
+  "paraphrasing-tool",
+  "ai-humanizer",
+  "ai-content-detector",
+  "binary-text-converter",
+  "age-hours-calculator",
+  "emoji-picker",
+  "citation-generator",
+]);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tool = TOOLS_CATALOG.find((t) => t.slug === params.slug);
   if (!tool) return { title: "Tool Not Found" };
 
+  const isIndexable = !NON_SEO_TOOL_SLUGS.has(params.slug);
+
   return {
     title: { absolute: tool.metaTitle },
     description: tool.desc,
-    keywords: [...tool.keywords, "free SEO tools"],
     alternates: { canonical: `/tools/${params.slug}` },
+    robots: { index: isIndexable, follow: true },
     openGraph: {
       type: "website",
       url: `/tools/${params.slug}`,

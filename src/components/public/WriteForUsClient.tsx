@@ -69,15 +69,15 @@ export function WriteForUsClient() {
           <ul className="space-y-2 text-xs text-muted-foreground">
             <li className="flex items-start gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0" />
-              <span><strong>Firsthand telemetry:</strong> Real migration data, crawl logs, or conversion metrics.</span>
+              <span><strong>Firsthand evidence required:</strong> Share reproducible GSC metrics, crawl diagnostics, or Tamil/India local SEO experiments.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0" />
-              <span><strong>No synthetic re-spins:</strong> Pitches replicating consensus listicles are rejected.</span>
+              <span><strong>Zero paid link insertions:</strong> Commercial backlink pitches, casino/crypto outreach, and AI-rewritten listicles are automatically declined.</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0" />
-              <span><strong>Author attribution:</strong> Full byline credit and bio linking to your personal site.</span>
+              <span><strong>Verifiable identity:</strong> Contributors must provide a real name, technical credentials, and a public LinkedIn or personal domain profile.</span>
             </li>
           </ul>
         </div>

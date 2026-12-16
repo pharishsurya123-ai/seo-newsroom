@@ -17,14 +17,30 @@ export function formatDateTime(date: string | Date | null | undefined): string {
   if (!date) return "";
   const d = typeof date === "string" ? new Date(date) : date;
   if (isNaN(d.getTime())) return "";
-  return format(d, "MMM d, yyyy • h:mm a");
+  return `${d.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  })} IST`;
 }
 
 export function formatFullDateWithTime(date: string | Date | null | undefined): string {
   if (!date) return "";
   const d = typeof date === "string" ? new Date(date) : date;
   if (isNaN(d.getTime())) return "";
-  return format(d, "MMMM d, yyyy 'at' h:mm a");
+  return `${d.toLocaleString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  })} IST`;
 }
 
 export function formatRelativeDate(date: string | Date | null | undefined): string {

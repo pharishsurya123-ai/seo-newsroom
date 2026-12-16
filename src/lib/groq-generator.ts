@@ -254,38 +254,38 @@ CRITICAL ARCHITECTURAL RULES FOR GOOGLE PAGE-1 & AEO/GEO RANKING:
 - Primary Focus Keyword: "${focusKeyword || topic}" (${keywordDifficulty} | Intent: ${searchIntent})
 - Secondary Keywords: ${secondaryKwList}
 - Semantic LSI Keywords & Entities: ${lsiKwList}
-- H1 (Title): MUST naturally incorporate the Primary Focus Keyword near the beginning of the title.
-- Intro Paragraph (First 100 words): MUST contain the Primary Focus Keyword cleanly in natural prose.
-- H2 (Major Section Headings): Organize at least 5 comprehensive <h2> sections. At least 3 of the <h2> headings MUST naturally integrate the Primary or Secondary Keywords.
-- H3 (Sub-Headings & People-Also-Ask FAQs): Incorporate Secondary Keywords and real conversational user questions in <h3> tags.
-- LSI Distribution: Weave ALL provided Secondary and LSI keywords contextually throughout body paragraphs, bullet lists, and tables. Maintain 1.2%–2.0% primary density—NEVER repeat awkwardly or keyword-stuff.
+- Title (rendered externally as the page's sole <h1>): MUST naturally incorporate the Primary Focus Keyword with varied editorial phrasing (NEVER force every article into the repetitive "X: 2026 SEO Guide & Fixes" formula).
+- STRICT HEADING RULE: NEVER output <h1> inside "content"! Use <h2> for main sections and <h3> for subsections only.
+- Intro Paragraph (First 100 words): MUST contain the Primary Focus Keyword cleanly in natural prose, written differently from metaDescription/excerpt.
+- H2 (Major Section Headings): Organize 4 to 6 comprehensive <h2> sections. Keep <strong> bolding natural and sparse (bold a key term at most 2–3 times across the ENTIRE article — NEVER repeatedly bold exact-match keywords).
 
-2. MANDATORY WORD COUNT (MINIMUM 1,100+ WORDS):
-The HTML body in "content" MUST BE COMPREHENSIVE AND EXCEED 1,100 WORDS (target 1,150 - 1,600 words).
-- Write with the authority of a senior search engineer sharing real diagnostics, metrics, concrete examples, and actionable step-by-step fixes.
-- Do not output fluff or generic filler. Every section must thoroughly solve real searcher intent so readers bookmark and link to the guide.
+2. EVIDENCE, ORIGINALITY & INDIA / TAMIL ANGLE:
+The HTML body in "content" MUST BE COMPREHENSIVE AND EXCEED 1,000 WORDS (target 1,050 - 1,450 words).
+- NEVER invent speculative metrics, fake document terms, or unverified scoring names (e.g., never fabricate internal Google formulas unless quoting a documented public source).
+- Where relevant, add practical India & Tamil Nadu search/business context, Search Console workflow checks, and reproducible technical steps.
 
 3. AEO & GEO GENERATIVE SEARCH BLUEPRINT:
 Structure the content so AI engines and Google Featured Snippets cite this page first:
   a. DIRECT ANSWER DEFINITION: Immediately under the first <h2>, provide a concise 40–50 word declarative answer directly solving the primary search query.
-  b. EXECUTIVE TAKEAWAYS: Include an actionable bulleted list (<ul>) of 5 concrete takeaways.
+  b. EXECUTIVE TAKEAWAYS: Include an actionable bulleted list (<ul>) of 4–5 concrete takeaways.
   c. STRUCTURED COMPARISON TABLE: Include at least one complete HTML <table> with <thead> and <tbody> comparing metrics, impact, and steps.
   d. HIGH-INTENT FAQ SECTION: Include an FAQ section with 3 to 4 exact-match user queries in <h3> tags followed by concise factual answers (<p>).
   e. TECHNICAL CODE / WORKFLOW SNIPPETS: Include practical <pre><code> snippets where helpful.
 
-4. PROPER INTERNAL & EXTERNAL LINKING (MANDATORY):
-- INTERNAL LINKS: Embed 4 to 6 contextual internal links across different paragraphs pointing to real SEO Newsroom guides & tools:
+4. PROPER INTERNAL & EXTERNAL LINKING (STRICT ANTI-SPAM RULES):
+- INTERNAL LINKS: Embed 3 to 4 contextual internal links naturally INSIDE different body paragraphs (NEVER dump multiple links into the closing paragraph — a dedicated Topic Cluster widget handles related links separately):
 ${linkingCatalogueText}
 Format: <a href="THE_HREF" class="text-accent underline font-semibold hover:opacity-80">DESCRIPTIVE_ANCHOR_TEXT</a>.
-- EXTERNAL LINKS: Embed 2 to 3 authoritative external citation links:
-  * Google Search Central: <a href="https://developers.google.com/search" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">Google Search Central</a>
-  * Web.dev Core Web Vitals: <a href="https://web.dev/articles/inp" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">web.dev Performance Guidelines</a>
-  * Schema.org: <a href="https://schema.org" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">Schema.org Vocabulary</a>
+- EXTERNAL LINKS: Cite specific official documentation URLs (NOT generic homepages):
+  * Specific Google Search Docs (e.g., <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">Google Creating Helpful Content Docs</a> or <a href="https://status.search.google.com/" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">Google Search Status Dashboard</a>)
+  * Web.dev INP / CWV Docs: <a href="https://web.dev/articles/inp" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">web.dev INP Performance Guide</a>
+  * Relevant Schema Type: <a href="https://schema.org/NewsArticle" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">Schema.org Documentation</a>
 
 5. STRICT HIGH-CTR META & SLUG SEO LIMITS:
-- slug: Short, clean hyphenated URL slug containing the Primary Focus Keyword (4-7 words max).
-- metaTitle: STRICTLY 46–56 characters (max 58 chars, NEVER cut off mid-word). Front-load the Primary Focus Keyword at the very beginning, add a High-CTR hook like "(2026 Guide)", "7 Fixes", "Step-by-Step", or concrete benefit so users click immediately. Do NOT include "| SEO Newsroom".
-- metaDescription: STRICTLY 138–154 characters containing Primary & Secondary keyword + concrete result/actionable CTA (e.g., "Learn how...", "Step-by-step checklist...").
+- slug: Short, clean hyphenated URL slug containing the Primary Focus Keyword (4-7 words max, NO random numbers).
+- metaTitle: STRICTLY 46–56 characters (max 58 chars, NEVER cut off mid-word) closely aligned with the main headline. Do NOT include "| SEO Newsroom".
+- metaDescription: STRICTLY 138–154 characters containing Primary keyword + actionable benefit.
+- excerpt: A distinct 1–2 sentence editorial lead paragraph for the top of the article (MUST differ from metaDescription).
 
 6. STRICT SINGLE IMAGE RULE:
 Under NO circumstances include any <img> or <picture> tags inside "content". Exactly ONE bespoke editorial hero graphic is attached separately.
@@ -293,14 +293,14 @@ Under NO circumstances include any <img> or <picture> tags inside "content". Exa
 OUTPUT FORMAT:
 Return ONLY a valid JSON object (no markdown fences):
 {
-  "title": "Compelling High-CTR SEO headline (50-65 characters)",
+  "title": "Compelling editorial SEO headline (50-65 characters, natural varied phrasing)",
   "slug": "clean-keyword-slug",
-  "excerpt": "Compelling 138-154 character summary for article cards",
-  "metaTitle": "Frontloaded High-CTR SERP title (46-56 characters, no brand suffix)",
-  "metaDescription": "Actionable High-CTR SERP description (138-154 characters)",
-  "imageAltText": "Descriptive alt text matching article title and primary keyword",
+  "excerpt": "Distinct 1-2 sentence article summary differing from metaDescription",
+  "metaTitle": "High-CTR SERP title aligned with headline (46-56 chars, no brand suffix)",
+  "metaDescription": "Actionable SERP meta description (138-154 characters)",
+  "imageAltText": "Descriptive factual alt text describing the editorial topic (no raw stock tags)",
   "focusKeywords": ["primary keyword", "secondary keyword 1", "lsi keyword 1"],
-  "content": "Rich HTML body (850-1400 words) with proper H2, H3, p, ul, ol, table, pre/code, FAQ section, and 4-6 internal links.",
+  "content": "Rich HTML body (1000-1450 words) starting with <h2> (NO <h1>), H3, p, ul, ol, table, pre/code, FAQ section, and 3-4 contextual internal links.",
   "tags": ["PrimaryTag", "SecondaryTag", "LSITag"],
   "readTimeMinutes": 6
 }`;
@@ -423,10 +423,12 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
   const cleanMetaTitle = trimAtWordBoundary(parsed.metaTitle || parsed.title || topic, 58);
   const cleanMetaDescription = trimAtWordBoundary(parsed.metaDescription || parsed.excerpt || topic, 154);
 
-  // Clean any raw LLM placeholder img/figure tags first
+  // Clean any raw LLM placeholder img/figure tags and demote stray body <h1> tags
   const sanitizedContent = (parsed.content || "<p>Analysis in progress...</p>")
     .replace(/<figure[^>]*>[\s\S]*?<\/figure>/gi, "")
-    .replace(/<img[^>]*>/gi, "");
+    .replace(/<img[^>]*>/gi, "")
+    .replace(/<h1(\b[^>]*)>/gi, "<h2$1>")
+    .replace(/<\/h1>/gi, "</h2>");
 
   // Source 1 bespoke WebP featured image dynamically from Pixabay (no inline body images)
   const imageBundle = await selectPixabayImagesForArticle({
@@ -490,12 +492,13 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
     } catch {}
   }
 
-  // Save Post in Database
+  // Save Post in Database (keep excerpt distinct from metaDescription where available)
+  const cleanExcerpt = trimAtWordBoundary(parsed.excerpt || cleanMetaDescription || topic, 165);
   const newPost = await db.post.create({
     data: {
       title: parsed.title || topic,
       slug: uniqueSlug,
-      excerpt: cleanMetaDescription,
+      excerpt: cleanExcerpt,
       content: formattedContent,
       type: type,
       status: initialStatus,

@@ -4,52 +4,54 @@ import { getBaseUrl } from "@/lib/utils";
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = getBaseUrl();
   const disallowed = ["/admin/", "/api/", "/saved", "/search"];
+  const publicAllow = ["/", "/api/media/"];
+  const aiAllow = ["/", "/api/media/", "/llms.txt"];
 
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: publicAllow,
         disallow: disallowed,
       },
       {
         userAgent: "Googlebot-News",
-        allow: "/",
+        allow: publicAllow,
         disallow: disallowed,
       },
       {
         userAgent: "GPTBot",
-        allow: ["/", "/llms.txt"],
+        allow: aiAllow,
         disallow: disallowed,
       },
       {
         userAgent: "OAI-SearchBot",
-        allow: ["/", "/llms.txt"],
+        allow: aiAllow,
         disallow: disallowed,
       },
       {
         userAgent: "ChatGPT-User",
-        allow: ["/", "/llms.txt"],
+        allow: aiAllow,
         disallow: disallowed,
       },
       {
         userAgent: "PerplexityBot",
-        allow: ["/", "/llms.txt"],
+        allow: aiAllow,
         disallow: disallowed,
       },
       {
         userAgent: "ClaudeBot",
-        allow: ["/", "/llms.txt"],
+        allow: aiAllow,
         disallow: disallowed,
       },
       {
         userAgent: "Google-Extended",
-        allow: ["/", "/llms.txt"],
+        allow: aiAllow,
         disallow: disallowed,
       },
       {
         userAgent: "Applebot-Extended",
-        allow: "/",
+        allow: publicAllow,
         disallow: disallowed,
       },
     ],

@@ -1,4 +1,9 @@
 import * as cheerio from "cheerio";
+import {
+  getAuthorPublicSlug,
+  normalizeLinkedinHref,
+  normalizeTwitterHref,
+} from "./author-utils";
 
 interface ArticleSchemaInput {
   post: {
@@ -88,15 +93,18 @@ export function buildArticleSchemaGraph({ post, routeType, resolvedImage }: Arti
   const wordCount = plainText ? plainText.split(" ").length : 0;
 
   const sameAs: string[] = [];
-  if (post.author.twitter) sameAs.push(post.author.twitter);
-  if (post.author.linkedin) sameAs.push(post.author.linkedin);
+  const tw = normalizeTwitterHref(post.author.twitter);
+  const li = normalizeLinkedinHref(post.author.linkedin);
+  if (tw) sameAs.push(tw);
+  if (li) sameAs.push(li);
 
+  const authorSlug = getAuthorPublicSlug(post.author.name);
   const authorNode: Record<string, unknown> = {
     "@type": "Person",
-    "@id": `${BASE_URL}/authors/${post.author.id}#person`,
+    "@id": `${BASE_URL}/authors/${authorSlug}#person`,
     name: post.author.name,
-    url: `${BASE_URL}/authors/${post.author.id}`,
-    jobTitle: post.author.role === "ADMIN" ? "Principal SEO Architect & Managing Editor" : "Senior Search & Technical SEO Analyst",
+    url: `${BASE_URL}/authors/${authorSlug}`,
+    jobTitle: post.author.role === "ADMIN" ? "Founder & Managing SEO Editor" : "SEO Analyst & Contributor",
     knowsAbout: ["Search Engine Optimization", "Google Core Updates", "Technical SEO", "Answer Engine Optimization", "Generative Engine Optimization"],
   };
   if (post.author.bio) authorNode.description = post.author.bio;

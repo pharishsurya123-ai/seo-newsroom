@@ -14,17 +14,10 @@ export const metadata: Metadata = {
   },
   description:
     "தமிழில் Google SEO, Keyword Research, Core Web Vitals, Search Console & AI Overviews (GEO) வழிகாட்டிகள்—உங்கள் வெப்சைட்டை Google-ல் ரேங்க் செய்யுங்கள்.",
-  keywords: [
-    "Tamil SEO guide",
-    "Google SEO Tamil",
-    "தமிழ் எஸ்சிஓ",
-    "Tamil blog ranking tips",
-    "Core Web Vitals Tamil",
-    "AI Search GEO Tamil",
-  ],
   alternates: { canonical: "/tamil" },
   openGraph: {
     type: "website",
+    locale: "ta_IN",
     url: "/tamil",
     title: "Tamil SEO Guide 2026: Google Ranking (தமிழ்) | SEO Newsroom",
     description:
@@ -59,7 +52,7 @@ export default async function TamilSectionPage() {
   ]);
 
   return (
-    <div className="py-10">
+    <div lang="ta" className="py-10">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}

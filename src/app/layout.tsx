@@ -57,17 +57,7 @@ export const metadata: Metadata = {
   },
   description:
     "Latest SEO news, daily Google Core Update alerts, AI Overviews (GEO) & Technical SEO guides—plus a free website SEO audit checker with PDF export.",
-  keywords: [
-    "seo news",
-    "google seo news",
-    "google algorithm update tracker",
-    "free website seo audit tool",
-    "free seo checker online",
-    "AI Overviews SEO",
-    "Schema Markup",
-    "Tamil SEO",
-  ],
-  authors: [{ name: "SEO Newsroom Editorial Team" }],
+  authors: [{ name: "Harish P" }],
   creator: "SEO Newsroom",
   publisher: "SEO Newsroom Media",
   alternates: {
@@ -77,7 +67,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_IN",
     url: "/",
     siteName: "SEO Newsroom",
     title: "SEO Newsroom | Google Search News, GEO & Audit Tools",

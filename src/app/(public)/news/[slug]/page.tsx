@@ -18,6 +18,7 @@ import { ArticleTrustAndTldr } from "@/components/public/ArticleTrustAndTldr";
 import { TopicClusterBox } from "@/components/public/TopicClusterBox";
 import { getTopicClusterForPost } from "@/lib/topic-clusters";
 import { buildArticleSchemaGraph } from "@/lib/schema";
+import { getAuthorPublicSlug } from "@/lib/author-utils";
 import { formatSerpTitle, resolveTitleString, formatSerpDescription } from "@/lib/seo-format";
 import { Clock, Eye, Calendar, ArrowLeft, ArrowRight, User } from "lucide-react";
 
@@ -57,7 +58,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: titleMeta,
     description,
-    keywords: keywordList,
     alternates: {
       canonical: post.canonicalUrl || `/news/${post.slug}`,
     },
@@ -65,6 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "article",
+      locale: post.isTamil ? "ta_IN" : "en_IN",
       url: `/news/${post.slug}`,
       section: post.category.name,
       tags: keywordList,
@@ -159,7 +160,7 @@ export default async function NewsArticlePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <article className="py-8 lg:py-12">
+      <article lang={post.isTamil ? "ta" : undefined} className="py-8 lg:py-12">
         <div className="container mx-auto px-4 max-w-7xl">
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground flex items-center gap-1.5 mb-6 flex-wrap">
@@ -215,7 +216,7 @@ export default async function NewsArticlePage({ params }: Props) {
             {/* Author & Metrics Bar */}
             <div className="py-4 border-y border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-muted-foreground">
               <div className="flex items-center gap-3">
-                <Link href={`/authors/${post.author.id}`} className="relative w-10 h-10 rounded-full overflow-hidden bg-muted block shrink-0">
+                <Link href={`/authors/${getAuthorPublicSlug(post.author.name)}`} className="relative w-10 h-10 rounded-full overflow-hidden bg-muted block shrink-0">
                   {post.author.avatar ? (
                     <Image src={post.author.avatar} alt={post.author.name} fill className="object-cover" />
                   ) : (
@@ -224,8 +225,9 @@ export default async function NewsArticlePage({ params }: Props) {
                 </Link>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-semibold text-foreground text-sm">{post.author.name}</span>
-                    <span className="px-1.5 py-0.2 text-[10px] bg-muted rounded font-mono">Staff</span>
+                    <Link href={`/authors/${getAuthorPublicSlug(post.author.name)}`} className="font-semibold text-foreground text-sm hover:text-accent transition-colors">
+                      {post.author.name}
+                    </Link>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-[11px] mt-0.5">
                     <span className="flex items-center gap-1 font-mono text-[11px] text-foreground font-semibold bg-muted/60 px-2 py-0.5 rounded">
@@ -234,8 +236,12 @@ export default async function NewsArticlePage({ params }: Props) {
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {post.readTime} min read</span>
-                    <span>•</span>
-                    <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {post.views} views</span>
+                    {post.views >= 100 && (
+                      <>
+                        <span>•</span>
+                        <span className="flex items-center gap-1"><Eye className="w-3 h-3" /> {post.views.toLocaleString("en-IN")} views</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

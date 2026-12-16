@@ -36,7 +36,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: titleMeta,
     description: desc,
-    keywords: [tag.name, `${tag.name} guides`, "Google SEO", "AI Overviews"],
     alternates: { canonical: `/tag/${tag.slug}` },
     openGraph: {
       type: "website",
@@ -52,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: ["/opengraph-image"],
     },
     robots: {
-      index: tag._count.posts >= 2,
+      index: false,
       follow: true,
     },
   };

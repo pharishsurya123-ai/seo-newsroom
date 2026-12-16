@@ -94,7 +94,7 @@ export function LatestNewsSection({
                 Daily Live Feed
               </span>
               <span className="text-xs font-medium text-muted-foreground">
-                {initialPosts.length} total articles live
+                {totalPublishedCount ? `${totalPublishedCount} total articles live` : `${initialPosts.length} recent dispatches`}
               </span>
             </div>
             <h2 className="font-serif font-black text-2xl sm:text-3xl text-foreground tracking-tight">

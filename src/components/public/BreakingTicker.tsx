@@ -19,11 +19,11 @@ export function BreakingTicker({ items }: BreakingTickerProps) {
   const [isPaused, setIsPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  // Two identical halves so translateX(-50%) loops seamlessly; w-max prevents shrinking on mobile
-  const repeatUnit = items && items.length === 1 ? [...items, ...items] : items || [];
-  const displayItems = [...repeatUnit, ...repeatUnit];
+  // Limit breaking ticker to 6 crisp stories; clone is aria-hidden to avoid duplicate DOM links
+  const baseItems = (items || []).slice(0, 6);
+  const repeatUnit = baseItems.length === 1 ? [baseItems[0]] : baseItems;
   const totalChars = repeatUnit.reduce((sum, item) => sum + item.title.length, 0);
-  const initialDuration = Math.max(24, Math.round(totalChars * 0.115));
+  const initialDuration = Math.max(24, Math.round(totalChars * 0.13));
   const [durationSeconds, setDurationSeconds] = useState<number>(initialDuration);
 
   useEffect(() => {
@@ -31,16 +31,40 @@ export function BreakingTicker({ items }: BreakingTickerProps) {
       if (!trackRef.current) return;
       const halfWidth = trackRef.current.scrollWidth / 2;
       if (halfWidth <= 0) return;
-      // Gentle readable editorial speed: ~58 px/sec on mobile, ~70 px/sec on desktop
-      const pxPerSec = window.innerWidth < 640 ? 58 : 70;
-      setDurationSeconds(Math.max(18, Math.round(halfWidth / pxPerSec)));
+      const pxPerSec = window.innerWidth < 640 ? 55 : 68;
+      setDurationSeconds(Math.max(20, Math.round(halfWidth / pxPerSec)));
     };
     updateSpeed();
     window.addEventListener("resize", updateSpeed);
     return () => window.removeEventListener("resize", updateSpeed);
-  }, [items.length, totalChars]);
+  }, [repeatUnit.length, totalChars]);
 
-  if (!items || items.length === 0) return null;
+  if (!baseItems || baseItems.length === 0) return null;
+
+  const renderGroup = (isClone: boolean) => (
+    <div
+      aria-hidden={isClone ? "true" : undefined}
+      className="flex items-center gap-6 sm:gap-8 shrink-0"
+    >
+      {repeatUnit.map((item, idx) => {
+        const url = item.type === "BLOG" ? `/blog/${item.slug}` : `/news/${item.slug}`;
+        return (
+          <Link
+            key={`${item.id}-${isClone ? "clone" : "primary"}-${idx}`}
+            href={url}
+            tabIndex={isClone ? -1 : undefined}
+            className="inline-flex items-center gap-2 hover:text-amber-300 transition-colors group cursor-pointer"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-accent group-hover:bg-amber-300 transition-colors" />
+            <span className="font-medium text-slate-100 group-hover:text-amber-200">
+              {item.title}
+            </span>
+            <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
+          </Link>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="bg-ink-900 text-white border-y border-ink-800 text-xs overflow-hidden print:hidden">
@@ -55,8 +79,10 @@ export function BreakingTicker({ items }: BreakingTickerProps) {
         <div
           className="relative flex-1 overflow-hidden py-1.5 pl-4"
           style={{
-            maskImage: "linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%)",
-            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%)",
+            maskImage:
+              "linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent 0%, black 20px, black calc(100% - 20px), transparent 100%)",
           }}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
@@ -68,22 +94,8 @@ export function BreakingTicker({ items }: BreakingTickerProps) {
             } animate-marquee`}
             style={{ animationDuration: `${durationSeconds}s` }}
           >
-            {displayItems.map((item, idx) => {
-              const url = item.type === "BLOG" ? `/blog/${item.slug}` : `/news/${item.slug}`;
-              return (
-                <Link
-                  key={`${item.id}-${idx}`}
-                  href={url}
-                  className="inline-flex items-center gap-2 hover:text-amber-300 transition-colors group cursor-pointer"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent group-hover:bg-amber-300 transition-colors" />
-                  <span className="font-medium text-slate-100 group-hover:text-amber-200">
-                    {item.title}
-                  </span>
-                  <ChevronRight className="w-3 h-3 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              );
-            })}
+            {renderGroup(false)}
+            {renderGroup(true)}
           </div>
         </div>
       </div>

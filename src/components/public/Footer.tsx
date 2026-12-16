@@ -12,7 +12,6 @@ import {
   ArrowUp,
   CheckCircle2,
   Loader2,
-  ShieldAlert,
 } from "lucide-react";
 import { useToast } from "@/components/providers/ToastProvider";
 
@@ -314,12 +313,6 @@ export function Footer() {
             <li>
               <Link href="/saved" className="hover:text-white transition-colors">
                 Your Saved Articles
-              </Link>
-            </li>
-            <li>
-              <Link href="/admin" className="text-accent hover:underline flex items-center gap-1 font-medium">
-                <ShieldAlert className="w-3.5 h-3.5" />
-                <span>Admin Portal</span>
               </Link>
             </li>
           </ul>

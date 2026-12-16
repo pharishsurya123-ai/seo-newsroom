@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio";
 import { db } from "./db";
+import { CONSOLIDATED_DUPLICATE_PATHS } from "./author-utils";
 
 export interface ClusterToolLink {
   href: string;
@@ -146,6 +147,36 @@ export function repairHtmlInternalLinks(
   const $ = cheerio.load(html, null, false);
   let fixedCount = 0;
 
+  // 1. Prevent duplicate <h1> tags inside article body (page template renders the sole <h1>)
+  $("h1").each((_, el) => {
+    if ("tagName" in el) {
+      el.tagName = "h2";
+    }
+  });
+
+  // 2. Remove bottom-of-article spammy internal-link dump paragraphs (>= 4 links in one paragraph)
+  const paragraphs = $("p");
+  const totalP = paragraphs.length;
+  paragraphs.each((idx, el) => {
+    if (idx < Math.max(0, totalP - 3)) return;
+    const links = $(el).find("a[href]");
+    if (links.length >= 4) {
+      $(el).remove();
+    }
+  });
+
+  // 3. Unwrap excessive repeated <strong> keyword bolding (> 3 identical bold phrases)
+  const boldCounts = new Map<string, number>();
+  $("strong, b").each((_, el) => {
+    const phrase = $(el).text().trim().toLowerCase();
+    if (!phrase || phrase.length > 60) return;
+    const nextCount = (boldCounts.get(phrase) || 0) + 1;
+    boldCounts.set(phrase, nextCount);
+    if (nextCount > 3) {
+      $(el).replaceWith($(el).html() || $(el).text());
+    }
+  });
+
   $("a[href]").each((_, el) => {
     let href = ($(el).attr("href") || "").trim();
     if (!href) return;
@@ -174,7 +205,7 @@ export async function getTopicClusterForPost(post: {
 }): Promise<TopicClusterData> {
   const hubHref = `/category/${post.category.slug}`;
 
-  const allPublished = await db.post.findMany({
+  const allPublishedRaw = await db.post.findMany({
     where: { status: "PUBLISHED" },
     select: {
       id: true,
@@ -189,6 +220,11 @@ export async function getTopicClusterForPost(post: {
       publishedAt: true,
     },
     orderBy: [{ publishedAt: "asc" }, { id: "asc" }],
+  });
+
+  const allPublished = allPublishedRaw.filter((p) => {
+    const pPath = `/${p.type === "BLOG" ? "blog" : "news"}/${p.slug}`;
+    return !CONSOLIDATED_DUPLICATE_PATHS.has(pPath) || p.id === post.id;
   });
 
   const allPaths = allPublished.map((p) => `/${p.type === "BLOG" ? "blog" : "news"}/${p.slug}`);

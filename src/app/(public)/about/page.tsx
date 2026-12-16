@@ -4,16 +4,9 @@ import Link from "next/link";
 import { ShieldCheck, Newspaper, Award, Search, Users, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Editorial Standards & Search Lab",
+  title: "About, Editorial Policy & Search Lab",
   description:
-    "Inside SEO Newsroom's empirical search journalism standards, Google algorithm telemetry lab, E-E-A-T editorial review process, and GEO testing methods.",
-  keywords: [
-    "SEO editorial standards",
-    "Google algorithm telemetry",
-    "E-E-A-T SEO journalism",
-    "GEO research methodology",
-    "SEO Newsroom verification",
-  ],
+    "Inside SEO Newsroom's editorial policy, transparent sourcing standards, Google Search telemetry tools, and E-E-A-T testing led by Harish P.",
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
@@ -55,9 +48,9 @@ export default function AboutPage() {
             <div className="p-2.5 rounded-xl bg-accent/10 text-accent w-fit mb-3">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <h3 className="font-serif font-bold text-lg text-foreground">Empirical Testing</h3>
+            <h3 className="font-serif font-bold text-lg text-foreground">Primary Source Citations</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              We never report on algorithm volatility based on anecdotal tweets. Every claim is validated by our distributed crawler network across hundreds of thousands of SERPs.
+              Algorithm reporting references official Google Search Central documentation and the Google Search Status Dashboard rather than unverified rumor claims.
             </p>
           </div>
 
@@ -65,9 +58,9 @@ export default function AboutPage() {
             <div className="p-2.5 rounded-xl bg-blue-500/10 text-blue-600 w-fit mb-3">
               <Award className="w-5 h-5" />
             </div>
-            <h3 className="font-serif font-bold text-lg text-foreground">No Sponsored Reviews</h3>
+            <h3 className="font-serif font-bold text-lg text-foreground">Zero Paid Backlinks</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Our software benchmarks and tool recommendations are independently evaluated. We refuse vendor compensation for tool rankings or algorithmic reviews.
+              We strictly reject paid guest posts, sponsored link insertions, and affiliate tool rankings. Free tools rely on live HTTP, DNS, RDAP, and crawl inspections.
             </p>
           </div>
 
@@ -75,70 +68,38 @@ export default function AboutPage() {
             <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 w-fit mb-3">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="font-serif font-bold text-lg text-foreground">Multilingual Coverage</h3>
+            <h3 className="font-serif font-bold text-lg text-foreground">India &amp; Tamil Search Focus</h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Recognizing that search is truly global, our dedicated Tamil Search Desk provides native technical analysis for regional Indic language discovery.
+              Practical Search Console diagnostics, Core Web Vitals optimization, and native Tamil SEO playbooks built for Indian businesses and digital publishers.
             </p>
           </div>
         </section>
 
-        {/* Masthead Editors Section */}
+        {/* Masthead & Editorial Policy */}
         <section className="space-y-6 pt-6 border-t border-border">
           <h2 className="font-serif font-black text-2xl sm:text-3xl text-foreground tracking-tight">
-            The Masthead
+            Founder, Editor &amp; Editorial Policy
           </h2>
 
           <div className="space-y-4">
-            <div className="p-5 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-6 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h4 className="font-serif font-bold text-base text-foreground">Marcus Vance</h4>
-                <p className="text-xs text-accent font-semibold">Editor-in-Chief & Lead Algorithm Auditor</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  15+ years investigating search engine architecture, patent filings, and algorithmic antitrust developments.
+                <h3 className="font-serif font-bold text-lg text-foreground">Harish P</h3>
+                <p className="text-xs text-accent font-semibold">Founder, Managing Editor &amp; Technical SEO Practitioner</p>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed max-w-2xl">
+                  Leads technical SEO engineering, live Search Console indexing diagnostics, Core Web Vitals optimization, and Tamil SEO education across seonewsroom.in.
                 </p>
               </div>
-              <Link href="/authors" className="text-xs font-semibold text-accent hover:underline shrink-0">
+              <Link href="/authors/harish-p" className="text-xs font-semibold text-accent hover:underline shrink-0">
                 Author Profile →
               </Link>
             </div>
 
-            <div className="p-5 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h4 className="font-serif font-bold text-base text-foreground">Sarah Jenkins</h4>
-                <p className="text-xs text-blue-600 font-semibold">Senior Technical SEO Strategist</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Specialist in Core Web Vitals, headless SSR hydration architectures, and enterprise crawl budget forensic audits.
-                </p>
-              </div>
-              <Link href="/authors" className="text-xs font-semibold text-accent hover:underline shrink-0">
-                Author Profile →
-              </Link>
-            </div>
-
-            <div className="p-5 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h4 className="font-serif font-bold text-base text-foreground">Rajesh Kumar</h4>
-                <p className="text-xs text-red-600 font-semibold">Lead, Tamil & Indic Search Desk</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Consultant on regional search intent, transliteration indexation, and multilingual knowledge graphs.
-                </p>
-              </div>
-              <Link href="/authors" className="text-xs font-semibold text-accent hover:underline shrink-0">
-                Author Profile →
-              </Link>
-            </div>
-
-            <div className="p-5 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h4 className="font-serif font-bold text-base text-foreground">Elena Rostova</h4>
-                <p className="text-xs text-purple-600 font-semibold">AI Search & GEO Lead Analyst</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Reverse-engineers Perplexity, ChatGPT Search, and Google AI Overviews citation patterns.
-                </p>
-              </div>
-              <Link href="/authors" className="text-xs font-semibold text-accent hover:underline shrink-0">
-                Author Profile →
-              </Link>
+            <div className="p-5 rounded-xl border border-border bg-muted/30 space-y-2">
+              <h3 className="font-serif font-bold text-base text-foreground">Editorial Standards &amp; Corrections Policy</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Every article displays clear IST publication and update timestamps, distinguishes verified technical facts from industry commentary, and undergoes factual updates whenever Google updates Search documentation. Readers can report inaccuracies anytime via our Contact Desk.
+              </p>
             </div>
           </div>
         </section>

@@ -70,16 +70,12 @@ export function CommentsSection({ postId, initialComments }: CommentsSectionProp
       <div className="flex items-center gap-2">
         <MessageSquare className="w-5 h-5 text-accent" />
         <h3 className="font-serif font-black text-2xl text-foreground tracking-tight">
-          Discussion ({comments.length})
+          {comments.length > 0 ? `Discussion (${comments.length})` : "Reader Discussion & Questions"}
         </h3>
       </div>
 
       {/* Existing Approved Comments */}
-      {comments.length === 0 ? (
-        <p className="text-sm text-muted-foreground italic bg-muted/20 p-4 rounded-lg">
-          No public comments on this analysis yet. Be the first to start the discussion below.
-        </p>
-      ) : (
+      {comments.length > 0 && (
         <div className="space-y-4">
           {comments.map((comment) => (
             <div

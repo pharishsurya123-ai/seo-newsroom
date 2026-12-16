@@ -5,19 +5,14 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { Users, Twitter, Linkedin, ArrowRight, User } from "lucide-react";
 
+import { getAuthorPublicSlug } from "@/lib/author-utils";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "SEO Editorial Team & Search Analysts",
+  title: "SEO Editorial Team & Analysts",
   description:
-    "Meet the investigative journalists, Google algorithm researchers, and Technical SEO analysts authoring case studies and GEO guides at SEO Newsroom.",
-  keywords: [
-    "SEO editorial team",
-    "Technical SEO analysts",
-    "Google algorithm researchers",
-    "E-E-A-T editorial masthead",
-    "AI search specialists",
-  ],
+    "Meet Harish P and the editorial contributors authoring Technical SEO guides, Google Search updates, and Tamil SEO research at SEO Newsroom.",
   alternates: { canonical: "/authors" },
   openGraph: {
     type: "website",
@@ -91,7 +86,7 @@ export default async function AuthorsPage() {
               <div className="pt-4 border-t border-border mt-4 flex items-center justify-between text-xs">
                 <span className="font-mono text-muted-foreground">{author._count.posts} dispatches</span>
                 <Link
-                  href={`/authors/${author.id}`}
+                  href={`/authors/${getAuthorPublicSlug(author.name)}`}
                   className="font-semibold text-accent hover:underline inline-flex items-center gap-0.5"
                 >
                   <span>Profile</span>

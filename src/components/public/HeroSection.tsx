@@ -72,6 +72,7 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
         </div>
 
         {/* 3-Column Classical Broadsheet Front Page Grid */}
+        <h2 className="sr-only">Featured Search Dispatches</h2>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           
           {/* COLUMN 1 (3 Cols): Developing Stories */}
@@ -149,9 +150,9 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
                     </div>
 
                     <Link href={postUrl}>
-                      <h4 className="font-serif font-bold text-base leading-snug text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2 mb-1.5">
+                      <h3 className="font-serif font-bold text-base leading-snug text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2 mb-1.5">
                         {post.title}
-                      </h4>
+                      </h3>
                     </Link>
 
                     <div className="flex items-center gap-1 text-xs text-slate-500 font-medium">
@@ -423,9 +424,9 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
                           {post.category?.name}
                         </span>
                         <Link href={postUrl}>
-                          <h4 className="font-serif font-bold text-sm leading-snug text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
+                          <h3 className="font-serif font-bold text-sm leading-snug text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors line-clamp-2">
                             {post.title}
-                          </h4>
+                          </h3>
                         </Link>
                         <span className="text-xs text-slate-500 block mt-0.5">
                           {post.readTime} min read

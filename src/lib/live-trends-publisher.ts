@@ -169,12 +169,12 @@ Output the JSON with exactly ${count} fresh topics now.`;
  * Cloud-safe Live Google Trends + Keyword Research Publisher.
  * Uses pre-reserved unique images & batched execution so 5 blogs complete comfortably within Vercel 60s timeout.
  */
-export async function runLiveTrendsAutoPublish(count = 5): Promise<{
+export async function runLiveTrendsAutoPublish(count = 1): Promise<{
   publishedCount: number;
   articles: GeneratedArticleResult[];
   trendsDiscovered: number;
 }> {
-  const safeCount = Math.min(Math.max(count, 1), 10);
+  const safeCount = Math.min(Math.max(count, 1), 3);
   const baseUrl = getBaseUrl();
 
   const autocompleteSeeds = [
@@ -262,9 +262,10 @@ export async function runLiveTrendsAutoPublish(count = 5): Promise<{
   // Shared Pixabay exclusion set across the entire batch so articles never pick duplicate images
   const batchExcludedPixabayIds = new Set<string>();
 
-  const defaultAuthor = authors.find((a) => a.role === "ADMIN") || authors[0];
-  const tamilAuthor = authors.find((a) => a.name.includes("Rajesh")) || defaultAuthor;
-  const techAuthor = authors.find((a) => a.name.includes("Elena")) || defaultAuthor;
+  const harishAuthor = authors.find((a) => /harish/i.test(a.name));
+  const defaultAuthor = harishAuthor || authors.find((a) => a.role === "ADMIN") || authors[0];
+  const tamilAuthor = harishAuthor || authors.find((a) => a.name.includes("Rajesh")) || defaultAuthor;
+  const techAuthor = harishAuthor || authors.find((a) => a.name.includes("Elena")) || defaultAuthor;
 
   const publishedArticles: GeneratedArticleResult[] = [];
   const allGeneratedArticles: GeneratedArticleResult[] = [];
