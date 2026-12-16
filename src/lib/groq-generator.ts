@@ -207,13 +207,14 @@ export async function generateSeoArticle(options: GenerateArticleOptions): Promi
     console.warn("Could not fetch published posts for internal links catalogue, using defaults:", e);
   }
 
-  // 2. Select default author if not provided
+  // 2. Select default author if not provided (prefer Harish P / ADMIN)
   let selectedAuthorId = authorId;
   if (!selectedAuthorId) {
     try {
-      const adminUser = await db.user.findFirst({
-        where: isTamil ? { name: { contains: "Rajesh" } } : { role: "ADMIN" },
-      }) || await db.user.findFirst();
+      const adminUser =
+        (await db.user.findFirst({ where: { name: { contains: "Harish" } } })) ||
+        (await db.user.findFirst({ where: { role: "ADMIN" } })) ||
+        (await db.user.findFirst());
       selectedAuthorId = adminUser?.id || "admin-system-id";
     } catch {
       selectedAuthorId = "admin-system-id";
@@ -264,13 +265,13 @@ The HTML body in "content" MUST BE COMPREHENSIVE AND EXCEED 1,000 WORDS (target 
 - NEVER invent speculative metrics, fake document terms, or unverified scoring names (e.g., never fabricate internal Google formulas unless quoting a documented public source).
 - Where relevant, add practical India & Tamil Nadu search/business context, Search Console workflow checks, and reproducible technical steps.
 
-3. AEO & GEO GENERATIVE SEARCH BLUEPRINT:
-Structure the content so AI engines and Google Featured Snippets cite this page first:
-  a. DIRECT ANSWER DEFINITION: Immediately under the first <h2>, provide a concise 40–50 word declarative answer directly solving the primary search query.
-  b. EXECUTIVE TAKEAWAYS: Include an actionable bulleted list (<ul>) of 4–5 concrete takeaways.
-  c. STRUCTURED COMPARISON TABLE: Include at least one complete HTML <table> with <thead> and <tbody> comparing metrics, impact, and steps.
-  d. HIGH-INTENT FAQ SECTION: Include an FAQ section with 3 to 4 exact-match user queries in <h3> tags followed by concise factual answers (<p>).
-  e. TECHNICAL CODE / WORKFLOW SNIPPETS: Include practical <pre><code> snippets where helpful.
+3. AI OVERVIEWS (GEO) & GOOGLE FEATURED SNIPPET CITABILITY BLUEPRINT:
+Structure the article specifically so Google AI Overviews, ChatGPT Search, and Perplexity extract passages verbatim:
+  a. QUESTION-MATCHING H2 HEADINGS: Phrase at least 3 of your <h2> headings as exact natural search questions (e.g., "<h2>What Causes [Focus Keyword] in Search Console?</h2>" or "<h2>How Do You Fix [Focus Keyword] Step by Step?</h2>").
+  b. EXTRACTABLE 40–55 WORD ANSWER CAPSULES: Immediately in the VERY FIRST <p> after each question <h2>, write a self-contained, neutral, factual 40–55 word direct answer containing concrete thresholds/numbers or HTTP status codes. NEVER open with filler like "In today's fast-paced digital world".
+  c. ENTITY-RICH DIAGNOSTIC TABLE: Include at least one clean HTML <table> (<thead> + <tbody>) mapping Symptom / Cause / Metric Threshold (e.g., INP < 200ms, LCP <= 2.5s, CLS <= 0.1) / Exact Fix.
+  d. STEP-BY-STEP NUMBERED FIX LIST (<ol>) & COPYABLE CODE (<pre><code>): Give exact Search Console verification steps or copy-ready robots.txt / Next.js / JSON-LD snippets.
+  e. PEOPLE-ALSO-ASK FAQ SECTION: End with 3 to 4 real PAA sub-questions in <h3> tags followed immediately by crisp 2-sentence factual <p> answers.
 
 4. PROPER INTERNAL & EXTERNAL LINKING (STRICT ANTI-SPAM RULES):
 - INTERNAL LINKS: Embed 3 to 4 contextual internal links naturally INSIDE different body paragraphs (NEVER dump multiple links into the closing paragraph — a dedicated Topic Cluster widget handles related links separately):
@@ -281,11 +282,11 @@ Format: <a href="THE_HREF" class="text-accent underline font-semibold hover:opac
   * Web.dev INP / CWV Docs: <a href="https://web.dev/articles/inp" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">web.dev INP Performance Guide</a>
   * Relevant Schema Type: <a href="https://schema.org/NewsArticle" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">Schema.org Documentation</a>
 
-5. STRICT HIGH-CTR META & SLUG SEO LIMITS:
-- slug: Short, clean hyphenated URL slug containing the Primary Focus Keyword (4-7 words max, NO random numbers).
-- metaTitle: STRICTLY 46–56 characters (max 58 chars, NEVER cut off mid-word) closely aligned with the main headline. Do NOT include "| SEO Newsroom".
-- metaDescription: STRICTLY 138–154 characters containing Primary keyword + actionable benefit.
-- excerpt: A distinct 1–2 sentence editorial lead paragraph for the top of the article (MUST differ from metaDescription).
+5. STRICT PAGE-1 HIGH-CTR META & SLUG SEO RULES:
+- slug: Clean hyphenated long-tail keyword slug (4-7 words max, NO random numbers, NO filler words).
+- metaTitle: STRICTLY 50–58 characters (NEVER cut off mid-word). MUST front-load the exact Focus Keyword in the first 3–4 words + an action/outcome hook (e.g., "How to Fix...", "Step-by-Step Guide", "Checklist for Indian Sites") and match the H1 angle cleanly. Do NOT append "| SEO Newsroom".
+- metaDescription: STRICTLY 140–155 characters. Start directly with what the reader fixes or learns using the Primary & 1 Secondary keyword + concrete proof ("with copy-paste code", "GSC steps", "Tamil & India examples").
+- excerpt: A distinct 1–2 sentence factual editorial lead differing completely from metaDescription.
 
 6. STRICT SINGLE IMAGE RULE:
 Under NO circumstances include any <img> or <picture> tags inside "content". Exactly ONE bespoke editorial hero graphic is attached separately.

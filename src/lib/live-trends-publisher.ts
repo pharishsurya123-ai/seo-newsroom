@@ -8,6 +8,37 @@ import { getBaseUrl } from "./utils";
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
 
+// Rotate curated blue-ocean India/Tamil/GSC/Technical seeds daily so upcoming blogs target winnable Page-1 queries
+const DAILY_WINNABLE_SEED_POOLS: { seed: string; hl: string; gl: string }[][] = [
+  [
+    { seed: "alternate page with proper canonical tag ", hl: "en", gl: "in" },
+    { seed: "page with redirect google search console ", hl: "en", gl: "in" },
+    { seed: "excluded by noindex tag search console ", hl: "en", gl: "in" },
+    { seed: "nextjs core web vitals inp fix ", hl: "en", gl: "in" },
+    { seed: "local seo tamil nadu business ", hl: "en", gl: "in" },
+    { seed: "google ai overviews optimization checklist ", hl: "en", gl: "in" },
+    { seed: "seo tips in tamil ", hl: "ta", gl: "in" },
+  ],
+  [
+    { seed: "soft 404 google search console fix ", hl: "en", gl: "in" },
+    { seed: "blocked due to other 4xx issue ", hl: "en", gl: "in" },
+    { seed: "how to allow gptbot in robots txt ", hl: "en", gl: "in" },
+    { seed: "product schema missing field offers ", hl: "en", gl: "in" },
+    { seed: "google business profile ranking india ", hl: "en", gl: "in" },
+    { seed: "chatgpt search optimization guide ", hl: "en", gl: "in" },
+    { seed: "google search console tamil ", hl: "ta", gl: "in" },
+  ],
+  [
+    { seed: "duplicate without user selected canonical ", hl: "en", gl: "in" },
+    { seed: "server error 5xx google search console ", hl: "en", gl: "in" },
+    { seed: "lcp issue longer than 2.5s mobile ", hl: "en", gl: "in" },
+    { seed: "faq schema json ld example ", hl: "en", gl: "in" },
+    { seed: "ecommerce seo india festive traffic ", hl: "en", gl: "in" },
+    { seed: "perplexity ai citation seo ", hl: "en", gl: "in" },
+    { seed: "keyword research tamil blog ", hl: "ta", gl: "in" },
+  ],
+];
+
 interface LiveFeedItem {
   source: string;
   title: string;
@@ -97,21 +128,22 @@ async function planLiveTopicsWithGroq(params: {
     /\b(google|ai|search|seo|chatgpt|openai|perplexity|claude|gemini|bing|chrome|tech|digital|ecommerce|india|tamil|cloud|apple|meta)\b/i.test(t.title)
   );
 
-  const systemPrompt = `You are the Managing SEO Editor & Keyword Strategist at SEO Newsroom (https://seonewsroom.in).
-Analyze TODAY'S live Google Trends, live Search Industry RSS headlines, and live Google Autocomplete keyword suggestions, then select ${count} high-opportunity, non-duplicate SEO articles to publish today.
+  const systemPrompt = `You are the Managing SEO Editor & Blue-Ocean Keyword Strategist at SEO Newsroom (https://seonewsroom.in), serving Indian & global search practitioners and Tamil website owners.
+Analyze the live Google Autocomplete long-tail suggestions, Google Trends India/US signals, and Search industry headlines below, then select ${count} WINNABLE, LOW-COMPETITION topic(s) that can realistically reach Google Page 1 AND earn Google AI Overviews citations.
 
-CRITICAL RULES:
-1. Return EXACTLY ${count} distinct topics in JSON: { "topics": [ ... ] }.
-2. NEVER pick a topic that overlaps with or duplicates any of the "alreadyPublishedTitles" listed below.
-3. STRICTLY prioritize HIGH-SEARCH-VOLUME, winnable queries people actually search on Google (GSC error fixes like "crawled currently not indexed", Core Web Vitals, Schema JSON-LD examples, Technical/On-Page checklists, AI Overviews & GEO ranking tactics, E-commerce SEO, and Tamil SEO). NEVER invent speculative or fictional news claims.
-4. Mix topics across Breaking Search News, High-Volume SEO How-To Guides, AI Search/GEO/AEO, Technical SEO/Schema/INP, and include 1 fluent Tamil SEO Guide (categorySlug: "tamil", isTamil: true).
-5. Each item MUST include:
-   - "topic": Compelling editorial headline angle
-   - "focusKeyword": Specific 3-6 word high-intent keyword (mined from Google Autocomplete / trends)
-   - "secondaryKeywords": Array of 3 related long-tail keywords
-   - "lsiKeywords": Array of 4 semantic entities
+CRITICAL TOPIC & KEYWORD RULES (STOP TARGETING UNWINNABLE BROAD TERMS):
+1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] }.
+2. NEVER pick broad, ultra-high-KD head terms like "SEO news", "what is SEO", "Google algorithm update", or "keyword research" — giant domains already lock those Top-3 spots.
+3. STRICTLY pick specific, 4–7 word LONG-TAIL, LOW-KD problem-solving or India/Tamil-angle queries mined directly from the Google Autocomplete suggestions below (e.g., exact Google Search Console indexing errors, specific Core Web Vitals INP/LCP framework fixes, robots.txt AI-crawler configs, Schema rich-result warnings, or India/Tamil SEO tutorials).
+4. NEVER pick any topic overlapping with "alreadyPublishedTitles" listed below, and NEVER invent speculative news claims.
+5. Make at least ~30% of selected topics Tamil SEO / India Local SEO focused when count > 1, or rotate cleanly between deep GSC/Technical/GEO how-tos and Tamil SEO when count = 1.
+6. Each item MUST include:
+   - "topic": Specific, question-answering or fix-driven editorial angle (avoid generic "X: 2026 SEO Guide & Fixes" titles)
+   - "focusKeyword": Exact 4–7 word low-KD long-tail search query from Google Autocomplete
+   - "secondaryKeywords": Array of 3 real closely related long-tail queries (PAA / sub-questions)
+   - "lsiKeywords": Array of 4 concrete technical entities (e.g., HTTP status codes, GSC report names, schema properties, CWV thresholds)
    - "categorySlug": Must be one of ${JSON.stringify(validCategories)}
-   - "type": "NEWS" or "BLOG"
+   - "type": "BLOG" (prefer evergreen high-intent tutorials) or "NEWS" (only if tied to an official Google Search Central / Status announcement)
    - "isTamil": boolean
 
 Return ONLY valid JSON: { "topics": [...] }`;
@@ -177,19 +209,13 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
   const safeCount = Math.min(Math.max(count, 1), 3);
   const baseUrl = getBaseUrl();
 
+  const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+  const rotatingPool = DAILY_WINNABLE_SEED_POOLS[dayIndex % DAILY_WINNABLE_SEED_POOLS.length];
   const autocompleteSeeds = [
-    { seed: "crawled currently not indexed ", hl: "en", gl: "us" },
-    { seed: "discovered currently not indexed ", hl: "en", gl: "us" },
-    { seed: "technical seo checklist ", hl: "en", gl: "us" },
-    { seed: "on page seo checklist ", hl: "en", gl: "us" },
-    { seed: "how to fix core web vitals ", hl: "en", gl: "us" },
-    { seed: "schema markup json ld ", hl: "en", gl: "us" },
-    { seed: "robots txt allow ", hl: "en", gl: "us" },
-    { seed: "canonical tag seo ", hl: "en", gl: "us" },
-    { seed: "how to rank in google ai overviews ", hl: "en", gl: "us" },
-    { seed: "generative engine optimization ", hl: "en", gl: "us" },
-    { seed: "free seo audit tool ", hl: "en", gl: "in" },
-    { seed: "seo in tamil ", hl: "ta", gl: "in" },
+    ...rotatingPool,
+    { seed: "crawled currently not indexed ", hl: "en", gl: "in" },
+    { seed: "core web vitals inp fix ", hl: "en", gl: "in" },
+    { seed: "google ai overviews seo ", hl: "en", gl: "in" },
   ];
 
   const [
