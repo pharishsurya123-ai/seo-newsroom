@@ -1,9 +1,6 @@
-name: Daily 6PM Live Trends 5-Blog Auto Publisher
+name: Manual Dispatch (Legacy SQLite Workflow Disabled - Vercel Cron Active)
 
 on:
-  schedule:
-    # Runs every day at 12:30 UTC = 6:00 PM IST
-    - cron: "30 12 * * *"
   workflow_dispatch:
 
 permissions:

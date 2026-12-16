@@ -53,14 +53,14 @@ async function handleAutoPublish(req: NextRequest) {
       );
     }
 
-    let count = 5;
+    let count = 1;
     try {
       if (req.method === "POST") {
         const body = await req.json().catch(() => ({}));
-        if (body.count) count = Math.min(Number(body.count) || 5, 10);
+        if (body.count) count = Math.min(Number(body.count) || 1, 3);
       } else {
         const qCount = req.nextUrl.searchParams.get("count");
-        if (qCount) count = Math.min(Number(qCount) || 5, 10);
+        if (qCount) count = Math.min(Number(qCount) || 1, 3);
       }
     } catch {}
 
