@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const cleanId = params.id.replace(/\.(webp|jpg|jpeg|png)$/i, "");
+    const cleanId = params.id.replace(/\.(webp|jpg|jpeg|png)$/i, "").split("--")[0];
     const asset = await db.mediaAsset.findUnique({
       where: { id: cleanId },
       select: {

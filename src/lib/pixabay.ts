@@ -173,30 +173,33 @@ export function buildPixabayQuery(
 /**
  * Builds descriptive, SEO-friendly alt text capped cleanly <= 125 chars.
  */
+export function buildSeoImageSlug(text: string, fallback = "seo-newsroom-visual"): string {
+  const cleaned = (text || "")
+    .toLowerCase()
+    .replace(/<[^>]*>/g, "")
+    .replace(/&[a-z0-9#]+;/gi, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64)
+    .replace(/-+$/g, "");
+  return cleaned || fallback;
+}
+
 export function buildSeoAltText(options: {
   topicOrHeading: string;
   focusKeyword?: string;
   pixabayTags?: string;
 }): string {
-  const { topicOrHeading, focusKeyword, pixabayTags } = options;
+  const { topicOrHeading, focusKeyword } = options;
   const cleanHeading = (topicOrHeading || "")
     .replace(/<[^>]*>/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  const cleanKw = (focusKeyword || "").trim();
-  const tagSnippet = (pixabayTags || "")
-    .split(",")
-    .map((t) => t.trim())
-    .filter(Boolean)
-    .slice(0, 2)
-    .join(", ");
+  const cleanKw = (focusKeyword || "").replace(/\s+/g, " ").trim();
 
   let alt = cleanHeading || cleanKw || "SEO Newsroom visual guide";
-  if (cleanKw && !alt.toLowerCase().includes(cleanKw.toLowerCase()) && alt.length < 70) {
+  if (cleanKw && !alt.toLowerCase().includes(cleanKw.toLowerCase()) && alt.length < 75) {
     alt = `${alt} — ${cleanKw}`;
-  }
-  if (tagSnippet && alt.length < 95) {
-    alt = `${alt} (${tagSnippet})`;
   }
   return alt.slice(0, 125).trim();
 }
@@ -348,7 +351,8 @@ async function fetchImageBinary(urls: string[]): Promise<{ buffer: Buffer; conte
  */
 export async function downloadAndOptimizeToWebp(
   hit: PixabayApiHit,
-  altText: string
+  altText: string,
+  seoSlug?: string
 ): Promise<{
   mediaAssetId: string;
   url: string;
@@ -392,8 +396,9 @@ export async function downloadAndOptimizeToWebp(
   const photographerUrl = hit.user
     ? `https://pixabay.com/users/${encodeURIComponent(hit.user)}-${hit.user_id}/`
     : hit.pageURL;
+  const slugHint = buildSeoImageSlug(seoSlug || altText);
   const ext = mimeType === "image/webp" ? "webp" : "jpg";
-  const filename = `pixabay-${hit.id}.${ext}`;
+  const filename = `${slugHint}-${hit.id}.${ext}`;
 
   const created = await db.mediaAsset.create({
     data: {
@@ -413,7 +418,7 @@ export async function downloadAndOptimizeToWebp(
     },
   });
 
-  const cachedUrl = `/api/media/${created.id}.${ext}`;
+  const cachedUrl = `/api/media/${created.id}--${slugHint}.${ext}`;
   await db.mediaAsset.update({
     where: { id: created.id },
     data: { url: cachedUrl },
@@ -493,7 +498,8 @@ async function pickAndPersistPixabayImage(options: {
           focusKeyword: options.focusKeyword,
           pixabayTags: candidate.tags,
         });
-        const stored = await downloadAndOptimizeToWebp(candidate, altText);
+        const slugHint = buildSeoImageSlug(options.focusKeyword || options.topicOrHeading);
+        const stored = await downloadAndOptimizeToWebp(candidate, altText, slugHint);
         return {
           image: {
             role: options.role,
