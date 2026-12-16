@@ -4,6 +4,10 @@ import { GOOGLE_SEO_TRENDS } from "./seo-trends";
 import { generateSeoArticle, GeneratedArticleResult } from "./groq-generator";
 import { autoIndexRecentlyUpdatedPages, submitUrlsToIndexNow } from "./indexing";
 import { getBaseUrl } from "./utils";
+import {
+  discoverLowKdOpportunities,
+  type ScoredKeywordOpportunity,
+} from "./keyword-opportunity";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
@@ -52,6 +56,10 @@ export interface PlannedTopic {
   focusKeyword: string;
   secondaryKeywords: string[];
   lsiKeywords: string[];
+  searchIntent?: string;
+  kdEstimate?: string;
+  userIntentNotes?: string;
+  paaQuestions?: string[];
   categorySlug: string;
   type: "NEWS" | "BLOG";
   isTamil: boolean;
@@ -119,10 +127,19 @@ async function planLiveTopicsWithGroq(params: {
   liveNews: LiveFeedItem[];
   googleTrends: LiveFeedItem[];
   autocompleteData: { seed: string; suggestions: string[] }[];
+  scoredOpportunities: ScoredKeywordOpportunity[];
   existingTitles: string[];
   validCategories: string[];
 }): Promise<PlannedTopic[]> {
-  const { count, liveNews, googleTrends, autocompleteData, existingTitles, validCategories } = params;
+  const {
+    count,
+    liveNews,
+    googleTrends,
+    autocompleteData,
+    scoredOpportunities,
+    existingTitles,
+    validCategories,
+  } = params;
 
   const techTrends = googleTrends.filter((t) =>
     /\b(google|ai|search|seo|chatgpt|openai|perplexity|claude|gemini|bing|chrome|tech|digital|ecommerce|india|tamil|cloud|apple|meta)\b/i.test(t.title)
@@ -133,36 +150,50 @@ Analyze the live Google Autocomplete long-tail suggestions, Google Trends India/
 
 CRITICAL TOPIC & KEYWORD RULES (STOP TARGETING UNWINNABLE BROAD TERMS):
 1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] }.
-2. NEVER pick broad, ultra-high-KD head terms like "SEO news", "what is SEO", "Google algorithm update", or "keyword research" — giant domains already lock those Top-3 spots.
-3. STRICTLY pick specific, 4–7 word LONG-TAIL, LOW-KD problem-solving or India/Tamil-angle queries mined directly from the Google Autocomplete suggestions below (e.g., exact Google Search Console indexing errors, specific Core Web Vitals INP/LCP framework fixes, robots.txt AI-crawler configs, Schema rich-result warnings, or India/Tamil SEO tutorials).
+2. PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST whenever available — they are already verified across Google/YouTube/DuckDuckGo/StackOverflow for real search volume AND low competition.
+3. NEVER pick broad, ultra-high-KD head terms like "SEO news", "what is SEO", "Google algorithm update", or "keyword research" — giant domains already lock those Top-3 spots.
 4. NEVER pick any topic overlapping with "alreadyPublishedTitles" listed below, and NEVER invent speculative news claims.
-5. Make at least ~30% of selected topics Tamil SEO / India Local SEO focused when count > 1, or rotate cleanly between deep GSC/Technical/GEO how-tos and Tamil SEO when count = 1.
+5. Analyze the exact user search intent (Problem Fix / Implementation / India-Tamil Local / Comparison) and include real PAA sub-questions in secondaryKeywords.
 6. Each item MUST include:
    - "topic": Specific, question-answering or fix-driven editorial angle (avoid generic "X: 2026 SEO Guide & Fixes" titles)
-   - "focusKeyword": Exact 4–7 word low-KD long-tail search query from Google Autocomplete
+   - "focusKeyword": Exact 3–8 word LOW-KD long-tail query chosen from the scored opportunities
    - "secondaryKeywords": Array of 3 real closely related long-tail queries (PAA / sub-questions)
    - "lsiKeywords": Array of 4 concrete technical entities (e.g., HTTP status codes, GSC report names, schema properties, CWV thresholds)
+   - "searchIntent": Brief description of the exact user intent
    - "categorySlug": Must be one of ${JSON.stringify(validCategories)}
    - "type": "BLOG" (prefer evergreen high-intent tutorials) or "NEWS" (only if tied to an official Google Search Central / Status announcement)
    - "isTamil": boolean
 
 Return ONLY valid JSON: { "topics": [...] }`;
 
+  const scoredTable =
+    scoredOpportunities.length > 0
+      ? scoredOpportunities
+          .map(
+            (o) =>
+              `- KW: "${o.keyword}" | KD: ${o.kdTier} (~${o.kdScoreEstimate}/100) | Demand: ${o.demandScore}/100${o.searchVolume != null ? ` (GKP Vol: ${o.searchVolume}/mo)` : ""} | Engines: ${o.enginesMatched.join("+")} | Intent: ${o.intent} | PAA: ${o.paaQuestions.join("; ")}`
+          )
+          .join("\n")
+      : "No pre-scored keywords available; derive low-KD long-tail from autocomplete below.";
+
   const userPrompt = `Today's Date: ${new Date().toISOString().split("T")[0]}
 
-LIVE SEARCH INDUSTRY HEADLINES:
-${liveNews.slice(0, 24).map((n) => `- [${n.source}] ${n.title}`).join("\n")}
+SCORED LOW-KD HIGH-DEMAND KEYWORDS (USE THESE FIRST TO WIN PAGE 1 & CLICKS):
+${scoredTable}
+
+LIVE SEARCH INDUSTRY HEADLINES (Context only):
+${liveNews.slice(0, 14).map((n) => `- [${n.source}] ${n.title}`).join("\n")}
 
 LIVE GOOGLE TRENDS TECH/SEARCH SIGNALS:
-${techTrends.slice(0, 10).map((t) => `- [${t.source}] ${t.title} (${t.traffic || "trending"})`).join("\n")}
+${techTrends.slice(0, 8).map((t) => `- [${t.source}] ${t.title} (${t.traffic || "trending"})`).join("\n")}
 
-LIVE GOOGLE AUTOCOMPLETE KEYWORDS:
+RAW AUTOCOMPLETE SUGGESTIONS:
 ${autocompleteData.map((a) => `- Seed "${a.seed}": ${a.suggestions.join(", ")}`).join("\n")}
 
 ALREADY PUBLISHED TITLES (DO NOT DUPLICATE):
 ${existingTitles.slice(0, 80).map((t) => `- ${t}`).join("\n")}
 
-Output the JSON with exactly ${count} fresh topics now.`;
+Output the JSON with exactly ${count} fresh high-opportunity topics now.`;
 
   const models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const model of models) {
@@ -257,14 +288,45 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
   const existingTitles = existingPosts.map((p) => p.title);
   const validCategories = categories.map((c) => c.slug);
 
+  // Run multi-engine demand, Low-KD competition filter & search intent + PAA miner
+  const scoredOpportunities = await discoverLowKdOpportunities({
+    seeds: autocompleteSeeds,
+    existingTitles,
+    topN: 8,
+  });
+
   let plannedTopics = await planLiveTopicsWithGroq({
     count: safeCount,
     liveNews,
     googleTrends,
     autocompleteData,
+    scoredOpportunities,
     existingTitles,
     validCategories,
   });
+
+  // Fallback directly to verified low-KD opportunities before static catalog
+  if (plannedTopics.length < safeCount && scoredOpportunities.length > 0) {
+    for (const opp of scoredOpportunities) {
+      if (plannedTopics.length >= safeCount) break;
+      if (plannedTopics.some((pt) => pt.focusKeyword.toLowerCase() === opp.keyword.toLowerCase())) {
+        continue;
+      }
+      plannedTopics.push({
+        topic: `How to Solve ${opp.keyword} (${opp.intent})`,
+        focusKeyword: opp.keyword,
+        secondaryKeywords: opp.paaQuestions.slice(0, 3),
+        lsiKeywords: ["Google Search Console", "Core Web Vitals", "Canonical URL", "Index Coverage"],
+        searchIntent: opp.intent,
+        kdEstimate: `${opp.kdTier} KD (~${opp.kdScoreEstimate}/100)`,
+        userIntentNotes: opp.intentSummary,
+        paaQuestions: opp.paaQuestions,
+        categorySlug: opp.isTamil ? "tamil" : "technical-seo",
+        type: "BLOG",
+        isTamil: opp.isTamil,
+      });
+    }
+  }
 
   if (plannedTopics.length < safeCount) {
     const unusedCatalog = GOOGLE_SEO_TRENDS.filter((t) => {
@@ -311,11 +373,23 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
           : t.categorySlug === "technical-seo"
           ? techAuthor
           : defaultAuthor;
+        const matchedOpp = scoredOpportunities.find(
+          (o) =>
+            o.keyword.toLowerCase() === t.focusKeyword.toLowerCase() ||
+            t.focusKeyword.toLowerCase().includes(o.keyword.toLowerCase())
+        );
+
         return generateSeoArticle({
           topic: t.topic,
           focusKeyword: t.focusKeyword,
           secondaryKeywords: t.secondaryKeywords,
           lsiKeywords: t.lsiKeywords,
+          searchIntent: t.searchIntent || matchedOpp?.intent,
+          keywordDifficulty:
+            t.kdEstimate ||
+            (matchedOpp ? `${matchedOpp.kdTier} KD (~${matchedOpp.kdScoreEstimate}/100)` : "Low KD Long-Tail"),
+          userIntentNotes: t.userIntentNotes || matchedOpp?.intentSummary,
+          paaQuestions: t.paaQuestions || matchedOpp?.paaQuestions,
           categorySlug: validCategories.includes(t.categorySlug) ? t.categorySlug : "technical-seo",
           type: t.type === "NEWS" ? "NEWS" : "BLOG",
           isTamil: Boolean(t.isTamil),

@@ -18,6 +18,8 @@ export interface GenerateArticleOptions {
   lsiKeywords?: string[];
   searchIntent?: string;
   keywordDifficulty?: string;
+  userIntentNotes?: string;
+  paaQuestions?: string[];
   categorySlug?: string;
   type?: "NEWS" | "BLOG";
   isTamil?: boolean;
@@ -152,6 +154,8 @@ export async function generateSeoArticle(options: GenerateArticleOptions): Promi
     lsiKeywords = [],
     searchIntent = "Informational / Problem-Solving",
     keywordDifficulty = "Low-to-Medium KD High-Intent",
+    userIntentNotes,
+    paaQuestions = [],
     categorySlug,
     type = "BLOG",
     isTamil = false,
@@ -306,6 +310,14 @@ Return ONLY a valid JSON object (no markdown fences):
   "readTimeMinutes": 6
 }`;
 
+  const paaBlock =
+    paaQuestions.length > 0
+      ? `\nVerified People-Also-Ask (PAA) User Questions to include in FAQ H3s:\n${paaQuestions.map((q) => `- ${q}`).join("\n")}`
+      : "";
+  const intentNotesBlock = userIntentNotes
+    ? `\nLive Search Intent Analysis (Solve this exact searcher need to win clicks):\n${userIntentNotes}`
+    : "";
+
   const userPrompt = `Topic: "${topic}"
 Primary Focus Keyword: "${focusKeyword || topic}"
 Secondary Keywords: "${secondaryKwList}"
@@ -313,7 +325,7 @@ LSI Keywords: "${lsiKwList}"
 Target Difficulty & Intent: "${keywordDifficulty} — ${searchIntent}"
 Category: "${matchedCategory.name}"
 Type: "${type}"
-Language: "${isTamil ? "Tamil" : "English"}"
+Language: "${isTamil ? "Tamil" : "English"}"${intentNotesBlock}${paaBlock}
 
 Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
 
