@@ -383,7 +383,7 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-slate-800">
-                <span>100% Real Crawl &amp; APIs</span>
+                <span>100% Live Website Checks</span>
                 <Link href="/tools" className="text-red-400 font-bold hover:underline">
                   All Tools →
                 </Link>
