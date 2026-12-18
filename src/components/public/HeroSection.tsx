@@ -393,14 +393,14 @@ export function HeroSection({
             </div>
 
             {/* Latest Daily SEO News Desk Card */}
-            <div className="p-4 rounded-2xl bg-gradient-to-b from-[#0B1221] to-[#070B16] text-white border border-red-500/70 hover:border-red-400 hover:ring-2 hover:ring-red-500/35 hover:shadow-[0_12px_30px_-6px_rgba(239,68,68,0.45)] hover:-translate-y-0.5 transition-all duration-300 space-y-3">
+            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-red-500/60 hover:border-red-500 hover:ring-2 hover:ring-red-500/35 hover:shadow-[0_12px_30px_-6px_rgba(239,68,68,0.4)] hover:-translate-y-0.5 transition-all duration-300 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-red-400" />
+                <span className="text-xs font-bold text-red-600 dark:text-red-400 uppercase tracking-wide flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
                   Latest SEO News
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Live Now
                 </span>
               </div>
@@ -408,16 +408,16 @@ export function HeroSection({
               <div className="grid grid-cols-1 gap-2 text-xs">
                 {heroNewsItems.map((news) => {
                   const cardClasses =
-                    "group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-red-600 active:bg-red-600 focus-visible:bg-red-600 text-white transition-colors";
+                    "group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 hover:bg-red-600 hover:border-red-600 active:bg-red-600 focus-visible:bg-red-600 text-slate-900 dark:text-white hover:text-white active:text-white focus-visible:text-white transition-colors";
                   const metaClasses =
-                    "block text-[10px] font-bold uppercase tracking-wider text-red-300 group-hover/news:text-white/90 group-active/news:text-white/90";
+                    "block text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400 group-hover/news:text-red-100 group-active/news:text-red-100";
                   const inner = (
                     <>
                       <div className="min-w-0 space-y-0.5">
                         <span className={metaClasses}>
                           {news.dateLabel} • {news.source}
                         </span>
-                        <span className="font-semibold text-xs leading-snug text-white line-clamp-2 block">
+                        <span className="font-semibold text-xs leading-snug text-slate-900 dark:text-white group-hover/news:text-white group-active/news:text-white line-clamp-2 block">
                           {news.title}
                         </span>
                       </div>
@@ -447,13 +447,13 @@ export function HeroSection({
                 })}
               </div>
 
-              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 pt-2 border-t border-slate-800">
+              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-300 pt-2 border-t border-slate-200 dark:border-slate-800">
                 <span className="truncate">Google &amp; SEO Wire</span>
                 <a
                   href="https://news.google.com/search?q=Google+Search+SEO+algorithm+update"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-red-400 font-bold hover:underline whitespace-nowrap shrink-0"
+                  className="text-red-600 dark:text-red-400 font-bold hover:underline whitespace-nowrap shrink-0"
                 >
                   More News →
                 </a>
