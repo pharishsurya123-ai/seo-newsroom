@@ -5,7 +5,11 @@
   "regions": ["sin1"],
   "crons": [
     {
-      "path": "/api/admin/ai/auto-publisher?count=1",
+      "path": "/api/admin/ai/auto-publisher?count=1&slot=morning",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/admin/ai/auto-publisher?count=2&slot=evening",
       "schedule": "30 12 * * *"
     }
   ]

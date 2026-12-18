@@ -37,15 +37,21 @@ interface PostItem {
 interface HeroSectionProps {
   leadPost: PostItem;
   topPosts: PostItem[];
+  latestNews?: PostItem[];
   liveRadar?: LiveGoogleRadarBundle | null;
 }
 
-export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps) {
+export function HeroSection({ leadPost, topPosts, latestNews, liveRadar }: HeroSectionProps) {
   if (!leadPost) return null;
 
   const leadUrl = leadPost.type === "BLOG" ? `/blog/${leadPost.slug}` : `/news/${leadPost.slug}`;
   const developingPosts = topPosts.slice(0, 3);
   const rightSidePosts = topPosts.slice(3, 5);
+  const rightSideIds = new Set([leadPost.id, ...rightSidePosts.map((p) => p.id)]);
+  const newsPool = (latestNews && latestNews.length > 0 ? latestNews : topPosts).filter(
+    (p) => !rightSideIds.has(p.id)
+  );
+  const heroNewsItems = (newsPool.length >= 3 ? newsPool : latestNews || topPosts).slice(0, 3);
 
   return (
     <section className="py-6 sm:py-8 border-b border-border bg-white dark:bg-[#070A10] transition-colors font-sans">
@@ -348,44 +354,53 @@ export function HeroSection({ leadPost, topPosts, liveRadar }: HeroSectionProps)
               })}
             </div>
 
-            {/* Quick Real-Data SEO Suite Card (No duplicate radar; full tracker below) */}
+            {/* Latest Daily SEO News Desk Card */}
             <div className="p-4 rounded-2xl bg-gradient-to-b from-[#0B1221] to-[#070B16] text-white border border-red-500/70 hover:border-red-400 hover:ring-2 hover:ring-red-500/35 hover:shadow-[0_12px_30px_-6px_rgba(239,68,68,0.45)] hover:-translate-y-0.5 transition-all duration-300 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-red-400 uppercase tracking-wide flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-red-400" />
-                  Live SEO Tools
+                  Latest SEO News
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-400">36 Free</span>
+                <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  Daily Auto-Feed
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-1.5 text-xs">
-                <Link
-                  href="/tools/seo-checker"
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-600 transition-colors font-semibold"
-                >
-                  <span>Live SEO Checker</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/tools/domain-authority-checker"
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-600 transition-colors font-semibold"
-                >
-                  <span>DA / PA Authority Checker</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/tools/keyword-research"
-                  className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-600 transition-colors font-semibold"
-                >
-                  <span>Keyword Research Miner</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+              <div className="grid grid-cols-1 gap-2 text-xs">
+                {heroNewsItems.map((news) => {
+                  const newsUrl = news.type === "BLOG" ? `/blog/${news.slug}` : `/news/${news.slug}`;
+                  const dateShort = news.publishedAt
+                    ? new Date(news.publishedAt).toLocaleDateString("en-IN", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "Asia/Kolkata",
+                      })
+                    : "Today";
+                  return (
+                    <Link
+                      key={news.id}
+                      href={newsUrl}
+                      className="group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-red-600/90 transition-colors"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <span className="block text-[10px] font-bold uppercase tracking-wider text-red-300 group-hover/news:text-white/90">
+                          {dateShort} • {news.category?.name || "SEO News"}
+                        </span>
+                        <span className="font-semibold text-xs leading-snug text-white line-clamp-2 block">
+                          {news.title}
+                        </span>
+                      </div>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-white group-hover/news:translate-x-0.5 transition-transform" />
+                    </Link>
+                  );
+                })}
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-slate-800">
-                <span>100% Live Website Checks</span>
-                <Link href="/tools" className="text-red-400 font-bold hover:underline">
-                  All Tools →
+                <span>Fresh Search &amp; Google Updates</span>
+                <Link href="/news" className="text-red-400 font-bold hover:underline">
+                  All SEO News →
                 </Link>
               </div>
             </div>

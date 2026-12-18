@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { runLiveTrendsAutoPublish } from "@/lib/live-trends-publisher";
+import { runLiveTrendsAutoPublish, type PublishSlot } from "@/lib/live-trends-publisher";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -54,20 +55,37 @@ async function handleAutoPublish(req: NextRequest) {
     }
 
     let count = 1;
+    let slot: PublishSlot = "default";
     try {
+      const qSlot = req.nextUrl.searchParams.get("slot");
+      if (qSlot === "morning" || qSlot === "afternoon" || qSlot === "evening") {
+        slot = qSlot;
+      }
       if (req.method === "POST") {
         const body = await req.json().catch(() => ({}));
         if (body.count) count = Math.min(Number(body.count) || 1, 3);
+        if (body.slot === "morning" || body.slot === "afternoon" || body.slot === "evening") {
+          slot = body.slot;
+        }
       } else {
         const qCount = req.nextUrl.searchParams.get("count");
         if (qCount) count = Math.min(Number(qCount) || 1, 3);
       }
     } catch {}
 
-    const result = await runLiveTrendsAutoPublish(count);
+    const result = await runLiveTrendsAutoPublish(count, slot);
+
+    if (result.publishedCount > 0) {
+      try {
+        revalidatePath("/");
+        revalidatePath("/news");
+        revalidatePath("/blog");
+      } catch {}
+    }
 
     return NextResponse.json({
       success: true,
+      slot,
       publishedCount: result.publishedCount,
       requestedCount: count,
       trendsDiscovered: result.trendsDiscovered,

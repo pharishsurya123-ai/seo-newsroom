@@ -102,6 +102,7 @@ const HOME_CARD_SELECT = {
 export default async function HomePage() {
   const [
     topPosts,
+    latestNewsPosts,
     tamilPosts,
     latestPosts,
     categories,
@@ -115,6 +116,12 @@ export default async function HomePage() {
       select: HOME_CARD_SELECT,
       orderBy: { publishedAt: "desc" },
       take: 7,
+    }),
+    db.post.findMany({
+      where: { status: "PUBLISHED", type: "NEWS" },
+      select: HOME_CARD_SELECT,
+      orderBy: { publishedAt: "desc" },
+      take: 8,
     }),
     db.post.findMany({
       where: { status: "PUBLISHED", isTamil: true },
@@ -265,6 +272,7 @@ export default async function HomePage() {
         <HeroSection
           leadPost={leadPost as any}
           topPosts={filteredTopPosts as any}
+          latestNews={latestNewsPosts as any}
           liveRadar={liveRadar}
         />
       )}

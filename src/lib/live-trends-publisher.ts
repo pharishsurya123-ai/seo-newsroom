@@ -51,6 +51,8 @@ interface LiveFeedItem {
   traffic?: string;
 }
 
+export type PublishSlot = "morning" | "afternoon" | "evening" | "default";
+
 export interface PlannedTopic {
   topic: string;
   focusKeyword: string;
@@ -124,6 +126,7 @@ async function fetchRssItems(source: string, url: string, limit = 8): Promise<Li
 
 async function planLiveTopicsWithGroq(params: {
   count: number;
+  slot: PublishSlot;
   liveNews: LiveFeedItem[];
   googleTrends: LiveFeedItem[];
   autocompleteData: { seed: string; suggestions: string[] }[];
@@ -133,6 +136,7 @@ async function planLiveTopicsWithGroq(params: {
 }): Promise<PlannedTopic[]> {
   const {
     count,
+    slot,
     liveNews,
     googleTrends,
     autocompleteData,
@@ -145,23 +149,34 @@ async function planLiveTopicsWithGroq(params: {
     /\b(google|ai|search|seo|chatgpt|openai|perplexity|claude|gemini|bing|chrome|tech|digital|ecommerce|india|tamil|cloud|apple|meta)\b/i.test(t.title)
   );
 
-  const systemPrompt = `You are the Managing SEO Editor & Blue-Ocean Keyword Strategist at SEO Newsroom (https://seonewsroom.in), serving Indian & global search practitioners and Tamil website owners.
-Analyze the live Google Autocomplete long-tail suggestions, Google Trends India/US signals, and Search industry headlines below, then select ${count} WINNABLE, LOW-COMPETITION topic(s) that can realistically reach Google Page 1 AND earn Google AI Overviews citations.
+  const slotDirective =
+    slot === "morning"
+      ? `SLOT GOAL (MORNING BREAKING SEO NEWS): Focus on the freshest real Search Engine / Google Search / AI Search news story from LIVE SEARCH INDUSTRY HEADLINES below and output "type": "NEWS". Keep the focusKeyword specific to that news development so readers searching today's SEO news find our coverage.`
+      : slot === "evening" && count >= 2
+      ? `SLOT GOAL (EVENING MIX — 1 NEWS + 1 LOW-KD BLOG): Item 1 MUST be a breaking SEO News dispatch ("type": "NEWS") covering a real story from LIVE SEARCH INDUSTRY HEADLINES. Item 2 MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
+      : count >= 2
+      ? `SLOT GOAL (BALANCED DAILY MIX): Include at least 1 breaking SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES and ${Math.max(1, count - 1)} evergreen Low-KD tutorial(s) ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
+      : `SLOT GOAL: Choose whichever gives the highest timely search value — either a breaking SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES or a winnable Low-KD query ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`;
 
-CRITICAL TOPIC & KEYWORD RULES (STOP TARGETING UNWINNABLE BROAD TERMS):
+  const systemPrompt = `You are the Managing SEO Editor & Blue-Ocean Keyword Strategist at SEO Newsroom (https://seonewsroom.in), serving Indian & global search practitioners and Tamil website owners.
+Analyze the live search industry headlines, Google Autocomplete long-tail suggestions, and Google Trends signals below, then select ${count} WINNABLE topic(s) that attract daily SEO news readers AND can rank in Google Page 1 / Google AI Overviews.
+
+${slotDirective}
+
+CRITICAL TOPIC & KEYWORD RULES:
 1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] }.
-2. PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST whenever available — they are already verified across Google/YouTube/DuckDuckGo/StackOverflow for real search volume AND low competition.
-3. NEVER pick broad, ultra-high-KD head terms like "SEO news", "what is SEO", "Google algorithm update", or "keyword research" — giant domains already lock those Top-3 spots.
-4. NEVER pick any topic overlapping with "alreadyPublishedTitles" listed below, and NEVER invent speculative news claims.
-5. Analyze the exact user search intent (Problem Fix / Implementation / India-Tamil Local / Comparison) and include real PAA sub-questions in secondaryKeywords.
+2. For "BLOG" topics, PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST — verified for real demand AND low competition.
+3. For "NEWS" topics, base them strictly on real headlines in LIVE SEARCH INDUSTRY HEADLINES (Google Search Central, Search Engine Land, Search Engine Journal, Search Engine Roundtable, Semrush, Ahrefs) with clear primary source attribution — NEVER invent fake update names or speculative numbers.
+4. NEVER pick broad head terms like "what is SEO" or "SEO basics", and NEVER duplicate any title in ALREADY PUBLISHED TITLES.
+5. Analyze exact user search intent and include real PAA sub-questions in secondaryKeywords.
 6. Each item MUST include:
-   - "topic": Specific, question-answering or fix-driven editorial angle (avoid generic "X: 2026 SEO Guide & Fixes" titles)
-   - "focusKeyword": Exact 3–8 word LOW-KD long-tail query chosen from the scored opportunities
-   - "secondaryKeywords": Array of 3 real closely related long-tail queries (PAA / sub-questions)
-   - "lsiKeywords": Array of 4 concrete technical entities (e.g., HTTP status codes, GSC report names, schema properties, CWV thresholds)
-   - "searchIntent": Brief description of the exact user intent
+   - "topic": Clear news headline or question-answering/fix-driven tutorial title (avoid generic "X: 2026 SEO Guide & Fixes")
+   - "focusKeyword": Specific 3–8 word query (news entity/query for NEWS, or scored low-KD query for BLOG)
+   - "secondaryKeywords": Array of 3 real closely related queries / PAA sub-questions
+   - "lsiKeywords": Array of 4 concrete technical entities (e.g., Google Search Console, HTTP status codes, schema properties, CWV thresholds)
+   - "searchIntent": Brief description of exact user intent
    - "categorySlug": Must be one of ${JSON.stringify(validCategories)}
-   - "type": "BLOG" (prefer evergreen high-intent tutorials) or "NEWS" (only if tied to an official Google Search Central / Status announcement)
+   - "type": "NEWS" or "BLOG"
    - "isTamil": boolean
 
 Return ONLY valid JSON: { "topics": [...] }`;
@@ -232,7 +247,10 @@ Output the JSON with exactly ${count} fresh high-opportunity topics now.`;
  * Cloud-safe Live Google Trends + Keyword Research Publisher.
  * Uses pre-reserved unique images & batched execution so 5 blogs complete comfortably within Vercel 60s timeout.
  */
-export async function runLiveTrendsAutoPublish(count = 1): Promise<{
+export async function runLiveTrendsAutoPublish(
+  count = 1,
+  slot: PublishSlot = "default"
+): Promise<{
   publishedCount: number;
   articles: GeneratedArticleResult[];
   trendsDiscovered: number;
@@ -253,6 +271,7 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
     gtUS,
     gtIN,
     gscBlog,
+    sel,
     sej,
     ser,
     semrush,
@@ -265,6 +284,7 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
     fetchRssItems("Google Trends US", "https://trends.google.com/trending/rss?geo=US", 12),
     fetchRssItems("Google Trends India", "https://trends.google.com/trending/rss?geo=IN", 12),
     fetchRssItems("Google Search Central", "https://feeds.feedburner.com/blogspot/amDG", 8),
+    fetchRssItems("Search Engine Land", "https://searchengineland.com/feed", 8),
     fetchRssItems("Search Engine Journal", "https://www.searchenginejournal.com/feed/", 8),
     fetchRssItems("Search Engine Roundtable", "https://www.seroundtable.com/index.rdf", 8),
     fetchRssItems("Semrush Blog", "https://www.semrush.com/blog/feed/", 6),
@@ -283,7 +303,7 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
     ),
   ]);
 
-  const liveNews = [...gscBlog, ...sej, ...ser, ...semrush, ...ahrefs];
+  const liveNews = [...gscBlog, ...sel, ...sej, ...ser, ...semrush, ...ahrefs];
   const googleTrends = [...gtUS, ...gtIN];
   const existingTitles = existingPosts.map((p) => p.title);
   const validCategories = categories.map((c) => c.slug);
@@ -297,6 +317,7 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
 
   let plannedTopics = await planLiveTopicsWithGroq({
     count: safeCount,
+    slot,
     liveNews,
     googleTrends,
     autocompleteData,
@@ -441,10 +462,10 @@ export async function runLiveTrendsAutoPublish(count = 1): Promise<{
       await db.activityLog.create({
         data: {
           userId: defaultAuthor?.id || "admin-system-id",
-          action: "DAILY_5_CLOUD_TRENDS_PUBLISHED",
+          action: "AUTO_DAILY_TRENDS_PUBLISHED",
           entityType: "BatchJob",
-          entityId: "vercel-cron-daily-5",
-          details: `Cloud Cron published ${publishedArticles.length} live Pixabay-illustrated articles (${allGeneratedArticles.length - publishedArticles.length} held as draft) + auto-indexed ${sweepResult.submittedCount} updated solo URLs (${sweepResult.googleSubmitted} Google API) at ${new Date().toISOString()}.`,
+          entityId: `vercel-cron-${slot}`,
+          details: `Cloud Cron (${slot}) published ${publishedArticles.length} live Pixabay-illustrated articles (${allGeneratedArticles.length - publishedArticles.length} held as draft) + auto-indexed ${sweepResult.submittedCount} updated solo URLs (${sweepResult.googleSubmitted} Google API) at ${new Date().toISOString()}.`,
         },
       });
     } catch {}
