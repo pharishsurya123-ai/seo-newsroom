@@ -59,6 +59,34 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
   const [oppMozConfigured, setOppMozConfigured] = useState(false);
   const [oppOprConfigured, setOppOprConfigured] = useState(false);
   const [oppCheckedOnce, setOppCheckedOnce] = useState(false);
+  const [createdIds, setCreatedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("seonewsroom_created_backlinks");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setCreatedIds(parsed.map(String));
+      }
+      if (typeof window !== "undefined") {
+        const sp = new URLSearchParams(window.location.search);
+        const t = sp.get("tab");
+        if (t === "sites" || t === "create" || t === "opportunities") {
+          setTab("opportunities");
+        }
+      }
+    } catch {}
+  }, []);
+
+  const toggleCreatedId = (id: string) => {
+    setCreatedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("seonewsroom_created_backlinks", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -308,7 +336,7 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
             }`}
           >
             <Globe className="w-4 h-4" />
-            Working Backlink Sites ({BACKLINK_OPPORTUNITIES.length})
+            Create Free Backlinks ({BACKLINK_OPPORTUNITIES.length} Direct Sites)
           </button>
         </div>
 
@@ -741,10 +769,10 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
           <div className="p-4 rounded-2xl bg-red-50/70 dark:bg-red-950/30 border border-red-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="text-xs space-y-0.5">
               <div className="font-bold text-foreground">
-                Looking for verified white-hat places to build working backlinks?
+                Want to build real backlinks right now? ({BACKLINK_OPPORTUNITIES.length} Direct Submit &amp; Profile URLs)
               </div>
               <p className="text-muted-foreground">
-                Browse {BACKLINK_OPPORTUNITIES.length} active High-Authority directories, India business citations &amp; developer hubs with live HTTP &amp; Tranco verification.
+                Click any site in Profile Creation, Web 2.0, Directories, Social Bookmarking, or India Business Listings to open its exact Sign-Up/Submit page directly.
               </p>
             </div>
             <button
@@ -752,7 +780,7 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
               onClick={() => setTab("opportunities")}
               className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accent-hover shrink-0"
             >
-              Open Working Backlink Sites →
+              Create Free Backlinks ({BACKLINK_OPPORTUNITIES.length}) →
             </button>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -930,15 +958,15 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-serif font-bold text-lg text-foreground">
-                  Verified White-Hat Backlink Platforms ({filteredOpportunities.length} Sites)
+                  Create Backlinks Directly — {filteredOpportunities.length} Verified Working Sites
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Live HTTP reachability and Tranco Top-1M global rank are fetched directly; add an optional Moz API token above to display live DA, PA &amp; Spam Score %.
+                  Every &ldquo;Create Backlink ↗&rdquo; button opens the direct sign-up/submit page so you can create backlinks for your website and tick &ldquo;Done&rdquo; to track progress.
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                  Zero Spam Networks
+                  Progress: {createdIds.length}/{BACKLINK_OPPORTUNITIES.length} Created
                 </span>
                 {oppMozConfigured && (
                   <span className="px-2.5 py-1 rounded-full bg-accent/10 text-accent">
@@ -957,20 +985,36 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
                   <tr className="border-b border-border text-muted-foreground">
-                    <th className="py-2.5 pr-4">Platform &amp; Category</th>
+                    <th className="py-2.5 pr-3">Done</th>
+                    <th className="py-2.5 pr-4">Platform &amp; Type</th>
                     <th className="py-2.5 pr-4">Link Type</th>
                     <th className="py-2.5 pr-4">Live Status</th>
                     <th className="py-2.5 pr-4">Tranco Rank</th>
                     <th className="py-2.5 pr-4">Moz DA / PA / Spam%</th>
                     <th className="py-2.5 pr-4">How to Build Link</th>
-                    <th className="py-2.5 text-right">Submit</th>
+                    <th className="py-2.5 text-right">Direct Submit URL</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredOpportunities.map((item) => {
                     const live = oppMetrics[item.domain];
+                    const isDone = createdIds.includes(item.id);
                     return (
-                      <tr key={item.id} className="border-b border-border/50 align-top">
+                      <tr
+                        key={item.id}
+                        className={`border-b border-border/50 align-top ${
+                          isDone ? "bg-emerald-500/5" : ""
+                        }`}
+                      >
+                        <td className="py-3 pr-3">
+                          <input
+                            type="checkbox"
+                            checked={isDone}
+                            onChange={() => toggleCreatedId(item.id)}
+                            aria-label={`Mark ${item.name} done`}
+                            className="mt-1 rounded border-border text-emerald-600 cursor-pointer"
+                          />
+                        </td>
                         <td className="py-3 pr-4 whitespace-nowrap">
                           <div className="font-bold text-foreground">{item.name}</div>
                           <div className="text-[11px] text-muted-foreground">
@@ -1048,9 +1092,9 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
                             href={item.submitUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent hover:text-white font-bold transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent text-white hover:bg-accent-hover font-bold transition-colors"
                           >
-                            Open <ExternalLink className="w-3 h-3" />
+                            Create Backlink <ExternalLink className="w-3 h-3" />
                           </a>
                         </td>
                       </tr>
