@@ -406,15 +406,11 @@ export function HeroSection({
               </div>
 
               <div className="grid grid-cols-1 gap-2 text-xs">
-                {heroNewsItems.map((news, idx) => {
-                  const cardClasses = `group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl transition-colors ${
-                    idx === 0
-                      ? "bg-red-600 hover:bg-red-500 text-white"
-                      : "bg-slate-800/80 hover:bg-red-600/90 text-white"
-                  }`;
-                  const metaClasses = `block text-[10px] font-bold uppercase tracking-wider ${
-                    idx === 0 ? "text-red-100" : "text-red-300 group-hover/news:text-white/90"
-                  }`;
+                {heroNewsItems.map((news) => {
+                  const cardClasses =
+                    "group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-red-600 active:bg-red-600 focus-visible:bg-red-600 text-white transition-colors";
+                  const metaClasses =
+                    "block text-[10px] font-bold uppercase tracking-wider text-red-300 group-hover/news:text-white/90 group-active/news:text-white/90";
                   const inner = (
                     <>
                       <div className="min-w-0 space-y-0.5">
@@ -426,17 +422,9 @@ export function HeroSection({
                         </span>
                       </div>
                       {news.isExternal ? (
-                        <ExternalLink
-                          className={`w-3.5 h-3.5 shrink-0 mt-1 transition-transform ${
-                            idx === 0 ? "text-white" : "text-slate-400 group-hover/news:text-white"
-                          }`}
-                        />
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-white group-active/news:text-white transition-colors" />
                       ) : (
-                        <ArrowRight
-                          className={`w-3.5 h-3.5 shrink-0 mt-1 group-hover/news:translate-x-0.5 transition-transform ${
-                            idx === 0 ? "text-white" : "text-slate-400 group-hover/news:text-white"
-                          }`}
-                        />
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-white group-active/news:text-white group-hover/news:translate-x-0.5 transition-transform" />
                       )}
                     </>
                   );
@@ -460,7 +448,7 @@ export function HeroSection({
               </div>
 
               <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 pt-2 border-t border-slate-800">
-                <span className="truncate">Google News, SEJ &amp; Roundtable</span>
+                <span className="truncate">Google &amp; SEO Wire</span>
                 <a
                   href="https://news.google.com/search?q=Google+Search+SEO+algorithm+update"
                   target="_blank"
