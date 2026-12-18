@@ -297,12 +297,12 @@ export function HeroSection({
                   </div>
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center font-bold text-sm">
-                    {leadPost.author?.name ? leadPost.author.name.charAt(0) : "M"}
+                    {leadPost.author?.name ? leadPost.author.name.charAt(0) : "H"}
                   </div>
                 )}
                 <div>
                   <span className="font-bold text-slate-900 dark:text-white text-sm block">
-                    {leadPost.author?.name || "Editorial Team"}
+                    {leadPost.author?.name || "Harish SEO"}
                   </span>
                   <span className="text-xs text-red-600 dark:text-red-400 font-semibold">
                     Authority Auditor

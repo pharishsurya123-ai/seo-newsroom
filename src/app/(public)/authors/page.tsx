@@ -12,7 +12,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "SEO Editorial Team & Analysts",
   description:
-    "Meet Harish P and the editorial contributors authoring Technical SEO guides, Google Search updates, and Tamil SEO research at SEO Newsroom.",
+    "Meet Harish SEO and the editorial team authoring Technical SEO guides, Google Search updates, and Tamil SEO research at SEO Newsroom.",
   alternates: { canonical: "/authors" },
   openGraph: {
     type: "website",

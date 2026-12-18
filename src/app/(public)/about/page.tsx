@@ -6,7 +6,7 @@ import { ShieldCheck, Newspaper, Award, Search, Users, ArrowRight } from "lucide
 export const metadata: Metadata = {
   title: "About, Editorial Policy & Search Lab",
   description:
-    "Inside SEO Newsroom's editorial policy, transparent sourcing standards, Google Search telemetry tools, and E-E-A-T testing led by Harish P.",
+    "Inside SEO Newsroom's editorial policy, transparent sourcing standards, Google Search telemetry tools, and E-E-A-T testing led by Harish SEO.",
   alternates: { canonical: "/about" },
   openGraph: {
     type: "website",
@@ -84,13 +84,13 @@ export default function AboutPage() {
           <div className="space-y-4">
             <div className="p-6 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif font-bold text-lg text-foreground">Harish P</h3>
+                <h3 className="font-serif font-bold text-lg text-foreground">Harish SEO</h3>
                 <p className="text-xs text-accent font-semibold">Founder, Managing Editor &amp; Technical SEO Practitioner</p>
                 <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed max-w-2xl">
                   Leads technical SEO engineering, live Search Console indexing diagnostics, Core Web Vitals optimization, and Tamil SEO education across seonewsroom.in.
                 </p>
               </div>
-              <Link href="/authors/harish-p" className="text-xs font-semibold text-accent hover:underline shrink-0">
+              <Link href="/authors/harish-seo" className="text-xs font-semibold text-accent hover:underline shrink-0">
                 Author Profile →
               </Link>
             </div>

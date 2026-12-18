@@ -131,6 +131,31 @@ const nextConfig = {
         destination: "/news/google-november-2026-core-update-full-forensic-analysis",
         permanent: true,
       },
+      {
+        source: "/authors/harish-p",
+        destination: "/authors/harish-seo",
+        permanent: true,
+      },
+      {
+        source: "/authors/elena-rostova",
+        destination: "/authors/harish-seo",
+        permanent: true,
+      },
+      {
+        source: "/authors/marcus-vance",
+        destination: "/authors/harish-seo",
+        permanent: true,
+      },
+      {
+        source: "/authors/rajesh-kumar",
+        destination: "/authors/harish-seo",
+        permanent: true,
+      },
+      {
+        source: "/authors/sarah-jenkins",
+        destination: "/authors/harish-seo",
+        permanent: true,
+      },
     ];
   },
   async headers() {

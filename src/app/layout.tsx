@@ -57,7 +57,7 @@ export const metadata: Metadata = {
   },
   description:
     "Latest SEO news, daily Google Core Update alerts, AI Overviews (GEO) & Technical SEO guides—plus a free website SEO audit checker with PDF export.",
-  authors: [{ name: "Harish P" }],
+  authors: [{ name: "Harish SEO" }],
   creator: "SEO Newsroom",
   publisher: "SEO Newsroom Media",
   alternates: {

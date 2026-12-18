@@ -1,5 +1,5 @@
 export function getAuthorPublicSlug(name: string): string {
-  return (name || "harish-p")
+  return (name || "harish-seo")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");

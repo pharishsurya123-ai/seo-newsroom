@@ -113,7 +113,7 @@ export function TamilDeskSection({ posts }: TamilDeskSectionProps) {
 
                   <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      {post.author?.name || "ராஜேஷ் குமார்"}
+                      {post.author?.name || "Harish SEO"}
                     </span>
                     <Link
                       href={url}

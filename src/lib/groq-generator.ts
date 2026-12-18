@@ -211,7 +211,7 @@ export async function generateSeoArticle(options: GenerateArticleOptions): Promi
     console.warn("Could not fetch published posts for internal links catalogue, using defaults:", e);
   }
 
-  // 2. Select default author if not provided (prefer Harish P / ADMIN)
+  // 2. Select default author if not provided (prefer Harish SEO / ADMIN)
   let selectedAuthorId = authorId;
   if (!selectedAuthorId) {
     try {

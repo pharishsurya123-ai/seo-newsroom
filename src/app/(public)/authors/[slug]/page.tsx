@@ -40,7 +40,7 @@ async function resolveAuthorByParam(slugParam: string) {
   );
   if (direct) return direct;
 
-  if (cleanParam === "harish-p") {
+  if (cleanParam === "harish-seo" || cleanParam === "harish-p") {
     return users.find((u) => u.role === "ADMIN") || users[0] || null;
   }
   return null;
@@ -51,12 +51,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!author) return { title: "Author Not Found" };
 
   const cleanSlug =
-    params.slug.toLowerCase() === "harish-p"
-      ? "harish-p"
+    params.slug.toLowerCase() === "harish-seo" || params.slug.toLowerCase() === "harish-p"
+      ? "harish-seo"
       : getAuthorPublicSlug(author.name);
   const displayName =
-    params.slug.toLowerCase() === "harish-p" && !/harish/i.test(author.name)
-      ? "Harish P"
+    (params.slug.toLowerCase() === "harish-seo" || params.slug.toLowerCase() === "harish-p") &&
+    !/harish/i.test(author.name)
+      ? "Harish SEO"
       : author.name;
 
   const titleMeta = formatSerpTitle(`${displayName} — SEO Analyst & Managing Editor`);
@@ -99,10 +100,11 @@ export default async function AuthorProfilePage({ params }: Props) {
     permanentRedirect(`/authors/${canonicalSlug}`);
   }
 
-  const isHarishRoute = params.slug.toLowerCase() === "harish-p";
+  const isHarishRoute =
+    params.slug.toLowerCase() === "harish-seo" || params.slug.toLowerCase() === "harish-p";
   const displayName =
-    isHarishRoute && !/harish/i.test(author.name) ? "Harish P" : author.name;
-  const activeSlug = isHarishRoute ? "harish-p" : canonicalSlug;
+    isHarishRoute && !/harish/i.test(author.name) ? "Harish SEO" : author.name;
+  const activeSlug = isHarishRoute ? "harish-seo" : canonicalSlug;
 
   const linkedinHref = normalizeLinkedinHref(author.linkedin);
   const twitterHref = normalizeTwitterHref(author.twitter);

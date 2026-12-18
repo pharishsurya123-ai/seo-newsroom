@@ -377,8 +377,8 @@ export async function runLiveTrendsAutoPublish(
 
   const harishAuthor = authors.find((a) => /harish/i.test(a.name));
   const defaultAuthor = harishAuthor || authors.find((a) => a.role === "ADMIN") || authors[0];
-  const tamilAuthor = harishAuthor || authors.find((a) => a.name.includes("Rajesh")) || defaultAuthor;
-  const techAuthor = harishAuthor || authors.find((a) => a.name.includes("Elena")) || defaultAuthor;
+  const tamilAuthor = defaultAuthor;
+  const techAuthor = defaultAuthor;
 
   const publishedArticles: GeneratedArticleResult[] = [];
   const allGeneratedArticles: GeneratedArticleResult[] = [];
