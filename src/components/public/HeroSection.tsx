@@ -471,23 +471,23 @@ export function HeroSection({
               <div className="grid grid-cols-1 gap-2 text-xs">
                 {heroNewsItems.map((news) => {
                   const cardClasses =
-                    "group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 hover:bg-red-600 hover:border-red-600 active:bg-red-600 focus-visible:bg-red-600 text-slate-900 dark:text-white hover:text-white active:text-white focus-visible:text-white transition-colors";
+                    "group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 hover:bg-red-50 dark:hover:bg-red-950/60 hover:border-red-500 hover:ring-2 hover:ring-red-500/25 active:bg-red-100 active:border-red-600 focus-visible:border-red-600 focus-visible:ring-2 focus-visible:ring-red-500/35 text-slate-900 dark:text-white transition-all duration-150";
                   const metaClasses =
-                    "block text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400 group-hover/news:text-red-100 group-active/news:text-red-100";
+                    "block text-[10px] font-bold uppercase tracking-wider text-red-600 dark:text-red-400";
                   const inner = (
                     <>
                       <div className="min-w-0 space-y-0.5">
                         <span className={metaClasses}>
                           {news.dateLabel} • {news.source}
                         </span>
-                        <span className="font-semibold text-xs leading-snug text-slate-900 dark:text-white group-hover/news:text-white group-active/news:text-white line-clamp-2 block">
+                        <span className="font-semibold text-xs leading-snug text-slate-900 dark:text-white group-hover/news:text-red-700 dark:group-hover/news:text-red-300 group-active/news:text-red-800 transition-colors line-clamp-2 block">
                           {news.title}
                         </span>
                       </div>
                       {news.isExternal ? (
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-white group-active/news:text-white transition-colors" />
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-red-600 group-active/news:text-red-700 transition-colors" />
                       ) : (
-                        <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-white group-active/news:text-white group-hover/news:translate-x-0.5 transition-transform" />
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-red-600 group-active/news:text-red-700 group-hover/news:translate-x-0.5 transition-transform" />
                       )}
                     </>
                   );
