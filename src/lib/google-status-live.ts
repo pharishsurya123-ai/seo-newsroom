@@ -1,3 +1,5 @@
+import * as cheerio from "cheerio";
+
 export interface LiveStatusWireItem {
   id: string;
   category: string;
@@ -264,4 +266,130 @@ export async function fetchMergedGoogleUpdates(
   return [...officialItems, ...olderDb].sort(
     (a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime()
   );
+}
+
+export interface LiveExternalSeoNewsItem {
+  id: string;
+  source: string;
+  dateLabel: string;
+  title: string;
+  url: string;
+  publishedAtMs: number;
+}
+
+const SEO_NEWS_RELEVANCE_RE =
+  /\b(google|seo|search|serp|ranking|algorithm|core update|spam update|search console|indexing|crawl|sitemap|ai overview|chatgpt search|perplexity|bing)\b/i;
+
+async function fetchExternalNewsFeed(
+  defaultSource: string,
+  feedUrl: string,
+  maxItems = 8,
+  isGoogleNews = false
+): Promise<LiveExternalSeoNewsItem[]> {
+  try {
+    const res = await fetch(feedUrl, {
+      next: { revalidate: 900 },
+      signal: AbortSignal.timeout(4000),
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; SEONewsroom-NewsWire/2.0; +https://seonewsroom.in)",
+        Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
+      },
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const $ = cheerio.load(xml, { xmlMode: true });
+    const parsed: LiveExternalSeoNewsItem[] = [];
+
+    $("item, entry").each((idx, el) => {
+      if (parsed.length >= maxItems) return;
+      let rawTitle = $(el).find("title").first().text().replace(/\s+/g, " ").trim();
+      const rawLink =
+        $(el).find("link").first().text().trim() ||
+        $(el).find("link").first().attr("href")?.trim() ||
+        "";
+      const rawDate =
+        $(el).find("pubDate, published, updated").first().text().trim() || "";
+      const publisherSource = isGoogleNews
+        ? $(el).find("source").first().text().replace(/\s+/g, " ").trim()
+        : "";
+
+      if (isGoogleNews && publisherSource && rawTitle.endsWith(` - ${publisherSource}`)) {
+        rawTitle = rawTitle.slice(0, -(` - ${publisherSource}`).length).trim();
+      }
+
+      if (!rawTitle || !rawLink.startsWith("http")) return;
+      if (!SEO_NEWS_RELEVANCE_RE.test(rawTitle)) return;
+
+      const ts = rawDate ? new Date(rawDate).getTime() : 0;
+      const validTs = Number.isNaN(ts) ? 0 : ts;
+
+      parsed.push({
+        id: `${defaultSource.toLowerCase().replace(/[^a-z0-9]/g, "")}-${idx}-${validTs}`,
+        source: publisherSource || defaultSource,
+        dateLabel: validTs > 0 ? formatShortDate(new Date(validTs).toISOString()) : "Live",
+        title: rawTitle,
+        url: rawLink,
+        publishedAtMs: validTs,
+      });
+    });
+
+    return parsed;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Fetches the newest external SEO & Google Search headlines from Google News,
+ * Search Engine Roundtable, Search Engine Journal, and Google Search Central.
+ * Cached with ISR (15m) so the Hero Latest SEO News card auto-updates live.
+ */
+export async function fetchLiveExternalSeoNews(
+  limit = 3
+): Promise<LiveExternalSeoNewsItem[]> {
+  const [gnews, roundtable, sej, gscBlog] = await Promise.all([
+    fetchExternalNewsFeed(
+      "Google News",
+      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22+OR+%22Search+Console%22)+when%3A7d&hl=en-US&gl=US&ceid=US:en",
+      10,
+      true
+    ),
+    fetchExternalNewsFeed(
+      "Search Engine Roundtable",
+      "https://www.seroundtable.com/index.rdf",
+      6
+    ),
+    fetchExternalNewsFeed(
+      "Search Engine Journal",
+      "https://www.searchenginejournal.com/feed/",
+      6
+    ),
+    fetchExternalNewsFeed(
+      "Google Search Central",
+      "https://feeds.feedburner.com/blogspot/amDG",
+      4
+    ),
+  ]);
+
+  const combined = [...gscBlog, ...roundtable, ...sej, ...gnews].sort(
+    (a, b) => b.publishedAtMs - a.publishedAtMs
+  );
+
+  const seenTitles = new Set<string>();
+  const picked: LiveExternalSeoNewsItem[] = [];
+  const sourceCounts = new Map<string, number>();
+
+  for (const item of combined) {
+    const key = item.title.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 42);
+    if (!key || seenTitles.has(key)) continue;
+    const countForSource = sourceCounts.get(item.source) || 0;
+    if (countForSource >= 2 && combined.length > limit) continue;
+
+    seenTitles.add(key);
+    sourceCounts.set(item.source, countForSource + 1);
+    picked.push(item);
+    if (picked.length >= limit) break;
+  }
+
+  return picked;
 }

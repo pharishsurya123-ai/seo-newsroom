@@ -11,6 +11,7 @@ import { StatsCounter } from "@/components/public/StatsCounter";
 import { HomeFaqSection } from "@/components/public/HomeFaqSection";
 import { TOOLS_CATALOG } from "@/lib/tools-catalog";
 import {
+  fetchLiveExternalSeoNews,
   fetchLiveGoogleSearchRadar,
   fetchMergedGoogleUpdates,
 } from "@/lib/google-status-live";
@@ -149,9 +150,10 @@ export default async function HomePage() {
     db.updateEntry.count(),
   ]);
 
-  const [liveRadar, mergedUpdates] = await Promise.all([
+  const [liveRadar, mergedUpdates, liveExternalSeoNews] = await Promise.all([
     fetchLiveGoogleSearchRadar(recentUpdates),
     fetchMergedGoogleUpdates(recentUpdates),
+    fetchLiveExternalSeoNews(3),
   ]);
 
   const leadPost = topPosts[0] || null;
@@ -273,6 +275,7 @@ export default async function HomePage() {
           leadPost={leadPost as any}
           topPosts={filteredTopPosts as any}
           latestNews={latestNewsPosts as any}
+          externalSeoNews={liveExternalSeoNews}
           liveRadar={liveRadar}
         />
       )}

@@ -9,9 +9,13 @@ import {
   ArrowRight,
   Calendar,
   Radio,
+  ExternalLink,
 } from "lucide-react";
 import { formatDateTime } from "@/lib/utils";
-import type { LiveGoogleRadarBundle } from "@/lib/google-status-live";
+import type {
+  LiveExternalSeoNewsItem,
+  LiveGoogleRadarBundle,
+} from "@/lib/google-status-live";
 
 interface PostItem {
   id: string;
@@ -38,10 +42,17 @@ interface HeroSectionProps {
   leadPost: PostItem;
   topPosts: PostItem[];
   latestNews?: PostItem[];
+  externalSeoNews?: LiveExternalSeoNewsItem[];
   liveRadar?: LiveGoogleRadarBundle | null;
 }
 
-export function HeroSection({ leadPost, topPosts, latestNews, liveRadar }: HeroSectionProps) {
+export function HeroSection({
+  leadPost,
+  topPosts,
+  latestNews,
+  externalSeoNews,
+  liveRadar,
+}: HeroSectionProps) {
   if (!leadPost) return null;
 
   const leadUrl = leadPost.type === "BLOG" ? `/blog/${leadPost.slug}` : `/news/${leadPost.slug}`;
@@ -51,7 +62,34 @@ export function HeroSection({ leadPost, topPosts, latestNews, liveRadar }: HeroS
   const newsPool = (latestNews && latestNews.length > 0 ? latestNews : topPosts).filter(
     (p) => !rightSideIds.has(p.id)
   );
-  const heroNewsItems = (newsPool.length >= 3 ? newsPool : latestNews || topPosts).slice(0, 3);
+  const fallbackNewsItems = (newsPool.length >= 3 ? newsPool : latestNews || topPosts)
+    .slice(0, 3)
+    .map((news) => ({
+      id: news.id,
+      source: news.category?.name || "SEO News",
+      dateLabel: news.publishedAt
+        ? new Date(news.publishedAt).toLocaleDateString("en-IN", {
+            month: "short",
+            day: "numeric",
+            timeZone: "Asia/Kolkata",
+          })
+        : "Today",
+      title: news.title,
+      url: news.type === "BLOG" ? `/blog/${news.slug}` : `/news/${news.slug}`,
+      isExternal: false,
+    }));
+
+  const heroNewsItems =
+    externalSeoNews && externalSeoNews.length > 0
+      ? externalSeoNews.slice(0, 3).map((item) => ({
+          id: item.id,
+          source: item.source,
+          dateLabel: item.dateLabel,
+          title: item.title,
+          url: item.url,
+          isExternal: true,
+        }))
+      : fallbackNewsItems;
 
   return (
     <section className="py-6 sm:py-8 border-b border-border bg-white dark:bg-[#070A10] transition-colors font-sans">
@@ -368,40 +406,69 @@ export function HeroSection({ leadPost, topPosts, latestNews, liveRadar }: HeroS
               </div>
 
               <div className="grid grid-cols-1 gap-2 text-xs">
-                {heroNewsItems.map((news) => {
-                  const newsUrl = news.type === "BLOG" ? `/blog/${news.slug}` : `/news/${news.slug}`;
-                  const dateShort = news.publishedAt
-                    ? new Date(news.publishedAt).toLocaleDateString("en-IN", {
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "Asia/Kolkata",
-                      })
-                    : "Today";
-                  return (
-                    <Link
-                      key={news.id}
-                      href={newsUrl}
-                      className="group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-red-600/90 transition-colors"
-                    >
+                {heroNewsItems.map((news, idx) => {
+                  const cardClasses = `group/news flex items-start justify-between gap-2.5 px-3 py-2.5 rounded-xl transition-colors ${
+                    idx === 0
+                      ? "bg-red-600 hover:bg-red-500 text-white"
+                      : "bg-slate-800/80 hover:bg-red-600/90 text-white"
+                  }`;
+                  const metaClasses = `block text-[10px] font-bold uppercase tracking-wider ${
+                    idx === 0 ? "text-red-100" : "text-red-300 group-hover/news:text-white/90"
+                  }`;
+                  const inner = (
+                    <>
                       <div className="min-w-0 space-y-0.5">
-                        <span className="block text-[10px] font-bold uppercase tracking-wider text-red-300 group-hover/news:text-white/90">
-                          {dateShort} • {news.category?.name || "SEO News"}
+                        <span className={metaClasses}>
+                          {news.dateLabel} • {news.source}
                         </span>
                         <span className="font-semibold text-xs leading-snug text-white line-clamp-2 block">
                           {news.title}
                         </span>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0 mt-1 text-slate-400 group-hover/news:text-white group-hover/news:translate-x-0.5 transition-transform" />
+                      {news.isExternal ? (
+                        <ExternalLink
+                          className={`w-3.5 h-3.5 shrink-0 mt-1 transition-transform ${
+                            idx === 0 ? "text-white" : "text-slate-400 group-hover/news:text-white"
+                          }`}
+                        />
+                      ) : (
+                        <ArrowRight
+                          className={`w-3.5 h-3.5 shrink-0 mt-1 group-hover/news:translate-x-0.5 transition-transform ${
+                            idx === 0 ? "text-white" : "text-slate-400 group-hover/news:text-white"
+                          }`}
+                        />
+                      )}
+                    </>
+                  );
+
+                  return news.isExternal ? (
+                    <a
+                      key={news.id}
+                      href={news.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={cardClasses}
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <Link key={news.id} href={news.url} className={cardClasses}>
+                      {inner}
                     </Link>
                   );
                 })}
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-300 pt-2 border-t border-slate-800">
-                <span>Fresh Search &amp; Google Updates</span>
-                <Link href="/news" className="text-red-400 font-bold hover:underline">
-                  All SEO News →
-                </Link>
+              <div className="flex items-center justify-between gap-2 text-[11px] text-slate-300 pt-2 border-t border-slate-800">
+                <span className="truncate">Google News, SEJ &amp; Roundtable</span>
+                <a
+                  href="https://news.google.com/search?q=Google+Search+SEO+algorithm+update"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-red-400 font-bold hover:underline whitespace-nowrap shrink-0"
+                >
+                  More News →
+                </a>
               </div>
             </div>
 

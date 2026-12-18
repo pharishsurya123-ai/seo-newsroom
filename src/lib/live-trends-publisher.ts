@@ -284,7 +284,11 @@ export async function runLiveTrendsAutoPublish(
     fetchRssItems("Google Trends US", "https://trends.google.com/trending/rss?geo=US", 12),
     fetchRssItems("Google Trends India", "https://trends.google.com/trending/rss?geo=IN", 12),
     fetchRssItems("Google Search Central", "https://feeds.feedburner.com/blogspot/amDG", 8),
-    fetchRssItems("Search Engine Land", "https://searchengineland.com/feed", 8),
+    fetchRssItems(
+      "Google News SEO",
+      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22)+when%3A3d&hl=en-US&gl=US&ceid=US:en",
+      10
+    ),
     fetchRssItems("Search Engine Journal", "https://www.searchenginejournal.com/feed/", 8),
     fetchRssItems("Search Engine Roundtable", "https://www.seroundtable.com/index.rdf", 8),
     fetchRssItems("Semrush Blog", "https://www.semrush.com/blog/feed/", 6),
