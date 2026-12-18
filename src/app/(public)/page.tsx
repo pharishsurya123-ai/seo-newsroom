@@ -7,7 +7,7 @@ import { LatestNewsSection } from "@/components/public/LatestNewsSection";
 import { GoogleUpdateTeaser } from "@/components/public/GoogleUpdateTeaser";
 import { TamilDeskSection } from "@/components/public/TamilDeskSection";
 import { SiteAuditBannerStrip } from "@/components/public/SiteAuditBannerStrip";
-import { StatsCounter } from "@/components/public/StatsCounter";
+import { TelemetryStatsBanner } from "@/components/public/StatsCounter";
 import { HomeFaqSection } from "@/components/public/HomeFaqSection";
 import { TOOLS_CATALOG } from "@/lib/tools-catalog";
 import {
@@ -286,17 +286,13 @@ export default async function HomePage() {
       {/* 2. Google Update Radar Teaser */}
       <GoogleUpdateTeaser updates={mergedUpdates} />
 
-      {/* 3. Live Database Telemetry Stats */}
-      <section className="border-b border-border bg-card py-6">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
-            <StatsCounter end={totalPublishedCount} suffix="+" label="Published SEO Guides & News" />
-            <StatsCounter end={totalTamilCount} suffix="+" label="Tamil SEO Guides (தமிழ்)" />
-            <StatsCounter end={totalUpdateCount} suffix="+" label="Algorithm Updates Tracked" />
-            <StatsCounter end={36} suffix="" label="Free SEO Audit & Keyword Tools" />
-          </div>
-        </div>
-      </section>
+      {/* 3. Live Database Telemetry Stats (Red Constellation Banner) */}
+      <TelemetryStatsBanner
+        totalPublishedCount={totalPublishedCount}
+        totalTamilCount={totalTamilCount}
+        totalUpdateCount={totalUpdateCount}
+        toolsCount={TOOLS_CATALOG.length}
+      />
 
       {/* 4. Tamil Search Desk Spotlight (தமிழ் பிரிவு) */}
       <TamilDeskSection posts={tamilPosts as any} />
