@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 interface StatsCounterProps {
   end: number;
@@ -14,27 +14,92 @@ interface StatsCounterProps {
 
 /**
  * Renders verified live database counts cleanly in SSR HTML so crawlers
- * and search engines index real site figures rather than "0+".
+ * see the real numbers while animating smoothly from 0 -> end on scroll view.
  */
 export function StatsCounter({
   end,
   prefix = "",
   suffix = "",
+  duration = 1400,
   label,
   icon,
   inverted = false,
 }: StatsCounterProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [displayValue, setDisplayValue] = useState<number>(end);
+  const hasAnimatedRef = useRef(false);
+
+  useEffect(() => {
+    setDisplayValue(end);
+  }, [end]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || hasAnimatedRef.current || end <= 0) return;
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) return;
+
+    let rafId = 0;
+    const startAnimation = () => {
+      if (hasAnimatedRef.current) return;
+      hasAnimatedRef.current = true;
+      const startTime = performance.now();
+      setDisplayValue(0);
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3); // smooth cubic ease-out
+        setDisplayValue(Math.round(eased * end));
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setDisplayValue(end);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          startAnimation();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [end, duration]);
+
   return (
-    <div className="text-center p-3 sm:p-4 flex flex-col items-center">
+    <div ref={ref} className="text-center p-3 sm:p-4 flex flex-col items-center">
       {icon && <div className="mb-3">{icon}</div>}
       <div
-        className={`font-serif font-black text-3xl sm:text-4xl lg:text-[42px] tracking-tight leading-none ${
+        className={`font-serif font-black text-3xl sm:text-4xl lg:text-[42px] tracking-tight leading-none tabular-nums ${
           inverted ? "text-white drop-shadow-sm" : "text-foreground"
         }`}
       >
-        {prefix}
-        {end.toLocaleString("en-IN")}
-        {suffix}
+        <span aria-hidden="true">
+          {prefix}
+          {displayValue.toLocaleString("en-IN")}
+          {suffix}
+        </span>
+        <span className="sr-only">
+          {prefix}
+          {end.toLocaleString("en-IN")}
+          {suffix}
+        </span>
       </div>
       <div
         className={`text-[11px] sm:text-xs font-bold uppercase tracking-wider mt-2.5 max-w-[200px] leading-snug ${
@@ -199,7 +264,7 @@ export function TelemetryStatsBanner({
   return (
     <section
       ref={containerRef}
-      className="relative overflow-hidden border-y border-red-700/40 bg-gradient-to-r from-[#FF3B30] via-[#EE2238] to-[#D91438] text-white py-9 sm:py-12"
+      className="relative overflow-hidden border-y border-[#A50D25] bg-gradient-to-r from-[#DC2626] via-[#C8102E] to-[#A50D25] text-white py-9 sm:py-12"
     >
       {/* Animated Spider-Web Constellation Particle Network Canvas */}
       <canvas
