@@ -116,7 +116,7 @@ export default async function HomePage() {
       where: { status: "PUBLISHED" },
       select: HOME_CARD_SELECT,
       orderBy: { publishedAt: "desc" },
-      take: 7,
+      take: 13,
     }),
     db.post.findMany({
       where: { status: "PUBLISHED", type: "NEWS" },
@@ -158,7 +158,7 @@ export default async function HomePage() {
 
   const leadPost = topPosts[0] || null;
   const filteredTopPosts = leadPost
-    ? topPosts.filter((p) => p.id !== leadPost.id).slice(0, 6)
+    ? topPosts.filter((p) => p.id !== leadPost.id).slice(0, 12)
     : [];
 
   const featuredListPosts = [leadPost, ...filteredTopPosts].filter(Boolean) as typeof topPosts;

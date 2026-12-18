@@ -56,8 +56,9 @@ export function HeroSection({
   if (!leadPost) return null;
 
   const leadUrl = leadPost.type === "BLOG" ? `/blog/${leadPost.slug}` : `/news/${leadPost.slug}`;
-  const developingPosts = topPosts.slice(0, 3);
+  const developingPosts = [...topPosts.slice(0, 3), ...topPosts.slice(5, 8)];
   const rightSidePosts = topPosts.slice(3, 5);
+  const centerSpotlightPosts = topPosts.slice(8, 12);
   const rightSideIds = new Set([leadPost.id, ...rightSidePosts.map((p) => p.id)]);
   const newsPool = (latestNews && latestNews.length > 0 ? latestNews : topPosts).filter(
     (p) => !rightSideIds.has(p.id)
@@ -126,7 +127,9 @@ export function HeroSection({
                 <TrendingUp className="w-4 h-4" />
                 Developing Stories
               </span>
-              <span className="text-xs font-medium text-slate-400">3 Top Picks</span>
+              <span className="text-xs font-medium text-slate-400">
+                {developingPosts.length} Top Picks
+              </span>
             </div>
 
             {developingPosts[0] && (() => {
@@ -174,7 +177,7 @@ export function HeroSection({
               );
             })()}
 
-            {developingPosts.slice(1, 3).map((post) => {
+            {developingPosts.slice(1).map((post) => {
               const postUrl = post.type === "BLOG" ? `/blog/${post.slug}` : `/news/${post.slug}`;
               return (
                 <article key={post.id} className="py-3 border-b border-border last:border-b-0 group flex gap-3 items-start">
@@ -224,8 +227,9 @@ export function HeroSection({
             })}
           </div>
 
-          {/* COLUMN 2 (6 Cols): Lead Investigation */}
-          <div className="lg:col-span-6 flex flex-col group lg:px-2">
+          {/* COLUMN 2 (6 Cols): Lead Investigation + Center Spotlight Grid */}
+          <div className="lg:col-span-6 flex flex-col lg:px-2">
+            <div className="group/lead flex flex-col">
             <Link
               href={leadUrl}
               className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-slate-950 mb-5 block shadow-md group/img border border-slate-200 dark:border-slate-800"
@@ -271,7 +275,7 @@ export function HeroSection({
             </Link>
 
             <Link href={leadUrl}>
-              <h2 className="font-serif font-black text-3xl sm:text-4xl leading-[1.18] text-slate-900 dark:text-white group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors tracking-tight mb-3">
+              <h2 className="font-serif font-black text-3xl sm:text-4xl leading-[1.18] text-slate-900 dark:text-white group-hover/lead:text-red-600 dark:group-hover/lead:text-red-400 transition-colors tracking-tight mb-3">
                 {leadPost.title}
               </h2>
             </Link>
@@ -314,6 +318,65 @@ export function HeroSection({
                 <ArrowRight className="w-4 h-4 text-red-400 group-hover/btn:text-white group-hover/btn:translate-x-1 transition-transform" />
               </Link>
             </div>
+            </div>
+
+            {centerSpotlightPosts.length > 0 && (
+              <div className="mt-7 pt-5 border-t border-border space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <TrendingUp className="w-3.5 h-3.5 text-red-600" />
+                    More Essential Guides &amp; Briefings
+                  </span>
+                  <Link
+                    href="/blog"
+                    className="text-xs font-bold text-red-600 dark:text-red-400 hover:underline whitespace-nowrap shrink-0"
+                  >
+                    View All Blogs →
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {centerSpotlightPosts.map((post) => {
+                    const postUrl = post.type === "BLOG" ? `/blog/${post.slug}` : `/news/${post.slug}`;
+                    return (
+                      <article
+                        key={post.id}
+                        className="group/spot flex gap-3 items-start p-3 rounded-xl bg-slate-50/70 dark:bg-slate-900/60 border border-border hover:border-red-500/50 transition-colors"
+                      >
+                        <Link
+                          href={postUrl}
+                          className="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-900 border border-border"
+                        >
+                          <Image
+                            src={post.featuredImage || "/images/posts/px-5038526.webp"}
+                            alt={post.title}
+                            fill
+                            sizes="64px"
+                            className="object-cover group-hover/spot:scale-105 transition-transform duration-300"
+                          />
+                        </Link>
+                        <div className="flex-1 min-w-0">
+                          <span
+                            className="text-[10px] font-bold uppercase tracking-wider block truncate mb-0.5"
+                            style={{ color: post.category?.color || "#C8102E" }}
+                          >
+                            {post.category?.name}
+                          </span>
+                          <Link href={postUrl}>
+                            <h3 className="font-serif font-bold text-sm leading-snug text-slate-900 dark:text-white group-hover/spot:text-red-600 dark:group-hover/spot:text-red-400 transition-colors line-clamp-2">
+                              {post.title}
+                            </h3>
+                          </Link>
+                          <span className="text-[11px] text-slate-500 block mt-1">
+                            {formatDateTime(post.publishedAt)} • {post.readTime} min read
+                          </span>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* COLUMN 3 (3 Cols): Live Official Google Search Status Wire & Radar */}
