@@ -361,9 +361,9 @@ export function HeroSection({ leadPost, topPosts, latestNews, liveRadar }: HeroS
                   <Sparkles className="w-3.5 h-3.5 text-red-400" />
                   Latest SEO News
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
+                <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Daily Auto-Feed
+                  Live Now
                 </span>
               </div>
 
