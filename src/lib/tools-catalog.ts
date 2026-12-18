@@ -70,8 +70,8 @@ export const TOOLS_CATALOG: CatalogToolItem[] = [
   },
   {
     slug: "backlink-checker",
-    name: "Backlink Checker & Live Link Verifier",
-    desc: "Discover real public citations (Wikipedia, Hacker News, Stack Overflow) and live-crawl referring pages to audit Dofollow/Nofollow, anchor text, and lost links.",
+    name: "Backlink Checker, Working Sites & Live Verifier",
+    desc: "Find verified working High-DA white-hat backlink sites, check real Wikipedia/HN/SO citations, and live-verify HTTP status, Dofollow/Nofollow, Spam Score & Moz DA/PA.",
     category: "SEO & Technical",
     badge: "Live Crawler",
     metaTitle: "Free Backlink Checker & Live Link Verifier | SEO Newsroom",

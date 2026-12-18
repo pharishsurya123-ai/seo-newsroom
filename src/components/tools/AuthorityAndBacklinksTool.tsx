@@ -13,10 +13,31 @@ import {
   AlertTriangle,
   XCircle,
   TrendingUp,
+  Search,
+  RefreshCw,
 } from "lucide-react";
 import { DomainAuthorityCharts, BacklinkDistributionCharts } from "./SemrushStyleCharts";
+import {
+  BACKLINK_OPPORTUNITIES,
+  BACKLINK_OPPORTUNITY_CATEGORIES,
+  type BacklinkCategory,
+} from "@/lib/backlink-opportunities";
 
-type ToolTab = "authority" | "backlinks";
+type ToolTab = "authority" | "backlinks" | "opportunities";
+
+interface LiveOppMetrics {
+  id: string;
+  domain: string;
+  httpStatus: number;
+  liveStatus: "working" | "browser_active" | "unreachable";
+  trancoRank: number | null;
+  openPageRankDecimal: number | null;
+  moz: {
+    domainAuthority: number | null;
+    pageAuthority: number | null;
+    spamScore: number | null;
+  };
+}
 
 export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaultTab?: ToolTab }) {
   const [tab, setTab] = useState<ToolTab>(defaultTab);
@@ -28,6 +49,16 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
   const [mozToken, setMozToken] = useState("");
   const [openPageRankKey, setOpenPageRankKey] = useState("");
   const [platformFilter, setPlatformFilter] = useState<"ALL" | "Wikipedia" | "Hacker News" | "Stack Overflow">("ALL");
+
+  // Working Backlink Opportunities state
+  const [oppCategory, setOppCategory] = useState<"ALL" | BacklinkCategory>("ALL");
+  const [oppDofollowOnly, setOppDofollowOnly] = useState(false);
+  const [oppSearch, setOppSearch] = useState("");
+  const [oppLoading, setOppLoading] = useState(false);
+  const [oppMetrics, setOppMetrics] = useState<Record<string, LiveOppMetrics>>({});
+  const [oppMozConfigured, setOppMozConfigured] = useState(false);
+  const [oppOprConfigured, setOppOprConfigured] = useState(false);
+  const [oppCheckedOnce, setOppCheckedOnce] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -156,6 +187,90 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
     );
   };
 
+  const filteredOpportunities = BACKLINK_OPPORTUNITIES.filter((item) => {
+    if (oppCategory !== "ALL" && item.category !== oppCategory) return false;
+    if (oppDofollowOnly && item.linkType !== "Dofollow" && item.linkType !== "Mixed") return false;
+    if (oppSearch.trim()) {
+      const q = oppSearch.trim().toLowerCase();
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.domain.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.howToGet.toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const verifyOpportunitiesLive = async (targetItems = filteredOpportunities.slice(0, 12)) => {
+    if (oppLoading || targetItems.length === 0) return;
+    setOppLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/tools/authority-backlinks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "opportunities",
+          domains: targetItems.map((i) => i.domain),
+          ...(mozToken.trim() ? { mozToken: mozToken.trim() } : {}),
+          ...(openPageRankKey.trim() ? { openPageRankKey: openPageRankKey.trim() } : {}),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Verification failed.");
+      const nextMap: Record<string, LiveOppMetrics> = { ...oppMetrics };
+      for (const row of json.data?.results || []) {
+        nextMap[row.domain] = row;
+      }
+      setOppMetrics(nextMap);
+      setOppMozConfigured(Boolean(json.data?.mozConfigured));
+      setOppOprConfigured(Boolean(json.data?.openPageRankConfigured));
+      setOppCheckedOnce(true);
+    } catch (err: unknown) {
+      setError((err as Error).message || "Unable to verify backlink platforms.");
+    } finally {
+      setOppLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === "opportunities" && !oppCheckedOnce && !oppLoading) {
+      verifyOpportunitiesLive(BACKLINK_OPPORTUNITIES.slice(0, 12));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+
+  const exportOpportunitiesCsv = () => {
+    const rows = [
+      ["Platform", "Domain", "Category", "Link Type", "Cost", "Live Status", "HTTP", "Tranco Rank", "Moz DA", "Moz PA", "Spam Score %", "Submit URL", "How to Get"],
+      ...filteredOpportunities.map((o) => {
+        const m = oppMetrics[o.domain];
+        return [
+          o.name,
+          o.domain,
+          o.category,
+          o.linkType,
+          o.cost,
+          m?.liveStatus || "Not verified",
+          m?.httpStatus ? String(m.httpStatus) : "",
+          m?.trancoRank ? `#${m.trancoRank}` : "",
+          m?.moz?.domainAuthority != null ? String(m.moz.domainAuthority) : "",
+          m?.moz?.pageAuthority != null ? String(m.moz.pageAuthority) : "",
+          m?.moz?.spamScore != null ? `${m.moz.spamScore}%` : "",
+          o.submitUrl,
+          o.howToGet.replace(/"/g, '""'),
+        ];
+      }),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "verified-working-backlinks-seonewsroom.csv";
+    a.click();
+  };
+
   const filteredCitations =
     backlinkData?.discoveredCitations?.filter(
       (c: any) => platformFilter === "ALL" || c.platform === platformFilter
@@ -185,8 +300,19 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
             <Link2 className="w-4 h-4" />
             Backlink Checker &amp; Live Verifier
           </button>
+          <button
+            type="button"
+            onClick={() => setTab("opportunities")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2 transition-colors ${
+              tab === "opportunities" ? "bg-accent text-white" : "bg-secondary text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Globe className="w-4 h-4" />
+            Working Backlink Sites ({BACKLINK_OPPORTUNITIES.length})
+          </button>
         </div>
 
+        {tab !== "opportunities" && (
         <form onSubmit={runCheck} className="space-y-4">
           {tab === "authority" && (
             <div className="flex items-center justify-between gap-3">
@@ -333,6 +459,116 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
             )}
           </div>
         </form>
+        )}
+
+        {tab === "opportunities" && (
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={oppSearch}
+                  onChange={(e) => setOppSearch(e.target.value)}
+                  placeholder="Filter working backlink sites (e.g., SaaSHub, IndiaMART, Crunchbase, Dofollow)..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background text-sm focus:outline-none focus:border-accent"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => verifyOpportunitiesLive(filteredOpportunities.slice(0, 12))}
+                  disabled={oppLoading || filteredOpportunities.length === 0}
+                  className="px-4 py-2.5 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accent-hover disabled:opacity-50 inline-flex items-center gap-1.5"
+                >
+                  {oppLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                  Verify Live HTTP &amp; Metrics (Top 12)
+                </button>
+                <button
+                  type="button"
+                  onClick={exportOpportunitiesCsv}
+                  className="px-3.5 py-2.5 rounded-xl border border-border text-xs font-bold hover:border-accent inline-flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" /> CSV
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {(["ALL", ...BACKLINK_OPPORTUNITY_CATEGORIES] as const).map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setOppCategory(cat)}
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                    oppCategory === cat
+                      ? "bg-accent text-white"
+                      : "bg-secondary text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+              <label className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer text-foreground">
+                <input
+                  type="checkbox"
+                  checked={oppDofollowOnly}
+                  onChange={(e) => setOppDofollowOnly(e.target.checked)}
+                  className="rounded border-border text-accent"
+                />
+                Dofollow / Mixed Only
+              </label>
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowApiKeys(!showApiKeys)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                {showApiKeys ? "Hide Official API Keys (Moz DA/PA/Spam% & OpenPageRank)" : "Optional: Add Your Free Moz / OpenPageRank Key for Live DA, PA & Spam Score%"}
+              </button>
+
+              {showApiKeys && (
+                <div className="mt-3 p-4 rounded-xl bg-secondary/40 border border-border grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="font-bold block mb-1">
+                      OpenPageRank Key (Free 30k/mo at{" "}
+                      <a href="https://www.domcop.com/openpagerank/" target="_blank" rel="noopener noreferrer" className="text-accent underline">
+                        domcop.com/openpagerank
+                      </a>
+                      )
+                    </label>
+                    <input
+                      type="password"
+                      value={openPageRankKey}
+                      onChange={(e) => setOpenPageRankKey(e.target.value)}
+                      placeholder="Optional session OPR API key..."
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-background"
+                    />
+                  </div>
+                  <div>
+                    <label className="font-bold block mb-1">
+                      Moz API Token (Free 2,500 rows/mo at{" "}
+                      <a href="https://moz.com/products/api" target="_blank" rel="noopener noreferrer" className="text-accent underline">
+                        moz.com/products/api
+                      </a>
+                      )
+                    </label>
+                    <input
+                      type="password"
+                      value={mozToken}
+                      onChange={(e) => setMozToken(e.target.value)}
+                      placeholder="Optional session x-moz-token..."
+                      className="w-full px-3 py-2 rounded-lg border border-border bg-background"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {error && (
           <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-sm text-rose-600">
@@ -502,6 +738,23 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
       {/* BACKLINK RESULTS */}
       {tab === "backlinks" && backlinkData && (
         <div className="space-y-6">
+          <div className="p-4 rounded-2xl bg-red-50/70 dark:bg-red-950/30 border border-red-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs space-y-0.5">
+              <div className="font-bold text-foreground">
+                Looking for verified white-hat places to build working backlinks?
+              </div>
+              <p className="text-muted-foreground">
+                Browse {BACKLINK_OPPORTUNITIES.length} active High-Authority directories, India business citations &amp; developer hubs with live HTTP &amp; Tranco verification.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTab("opportunities")}
+              className="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:bg-accent-hover shrink-0"
+            >
+              Open Working Backlink Sites →
+            </button>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div className="p-4 rounded-2xl bg-card border border-border">
               <div className="text-xs text-muted-foreground font-bold uppercase">Wikipedia Citations</div>
@@ -666,6 +919,146 @@ export function AuthorityAndBacklinksTool({ defaultTab = "authority" }: { defaul
                 </table>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* WORKING BACKLINK OPPORTUNITIES TABLE */}
+      {tab === "opportunities" && (
+        <div className="space-y-4">
+          <div className="bg-card border border-border rounded-2xl p-6 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="font-serif font-bold text-lg text-foreground">
+                  Verified White-Hat Backlink Platforms ({filteredOpportunities.length} Sites)
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Live HTTP reachability and Tranco Top-1M global rank are fetched directly; add an optional Moz API token above to display live DA, PA &amp; Spam Score %.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                  Zero Spam Networks
+                </span>
+                {oppMozConfigured && (
+                  <span className="px-2.5 py-1 rounded-full bg-accent/10 text-accent">
+                    Moz DA/PA/Spam Active
+                  </span>
+                )}
+                {oppOprConfigured && (
+                  <span className="px-2.5 py-1 rounded-full bg-accent/10 text-accent">
+                    OpenPageRank Active
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border text-muted-foreground">
+                    <th className="py-2.5 pr-4">Platform &amp; Category</th>
+                    <th className="py-2.5 pr-4">Link Type</th>
+                    <th className="py-2.5 pr-4">Live Status</th>
+                    <th className="py-2.5 pr-4">Tranco Rank</th>
+                    <th className="py-2.5 pr-4">Moz DA / PA / Spam%</th>
+                    <th className="py-2.5 pr-4">How to Build Link</th>
+                    <th className="py-2.5 text-right">Submit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredOpportunities.map((item) => {
+                    const live = oppMetrics[item.domain];
+                    return (
+                      <tr key={item.id} className="border-b border-border/50 align-top">
+                        <td className="py-3 pr-4 whitespace-nowrap">
+                          <div className="font-bold text-foreground">{item.name}</div>
+                          <div className="text-[11px] text-muted-foreground">
+                            {item.domain} • {item.category}
+                          </div>
+                        </td>
+                        <td className="py-3 pr-4 whitespace-nowrap">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                              item.linkType === "Dofollow"
+                                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                : item.linkType === "Mixed" || item.linkType === "Editorial"
+                                ? "bg-blue-500/10 text-blue-700 dark:text-blue-400"
+                                : "bg-secondary text-muted-foreground"
+                            }`}
+                          >
+                            {item.linkType}
+                          </span>
+                          <div className="text-[10px] text-muted-foreground mt-1">{item.cost}</div>
+                        </td>
+                        <td className="py-3 pr-4 whitespace-nowrap">
+                          {!live ? (
+                            <button
+                              type="button"
+                              onClick={() => verifyOpportunitiesLive([item])}
+                              className="text-[11px] font-semibold text-accent hover:underline"
+                            >
+                              Check Live
+                            </button>
+                          ) : live.liveStatus === "working" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600">
+                              <CheckCircle2 className="w-3 h-3" /> Live HTTP {live.httpStatus}
+                            </span>
+                          ) : live.liveStatus === "browser_active" ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-500/10 text-blue-600">
+                              <CheckCircle2 className="w-3 h-3" /> Active (Browser WAF)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 text-amber-600">
+                              <AlertTriangle className="w-3 h-3" /> Retry / Timeout
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 pr-4 whitespace-nowrap font-mono">
+                          {live?.trancoRank ? `#${Number(live.trancoRank).toLocaleString()}` : live ? "Top Site" : "—"}
+                          {live?.openPageRankDecimal != null && (
+                            <div className="text-[10px] text-accent">OPR {live.openPageRankDecimal}/10</div>
+                          )}
+                        </td>
+                        <td className="py-3 pr-4 whitespace-nowrap">
+                          {live?.moz?.domainAuthority != null ? (
+                            <span className="font-bold text-foreground">
+                              DA {live.moz.domainAuthority} · PA {live.moz.pageAuthority ?? "-"} ·{" "}
+                              <span
+                                className={
+                                  (live.moz.spamScore ?? 0) <= 5
+                                    ? "text-emerald-600"
+                                    : (live.moz.spamScore ?? 0) <= 15
+                                    ? "text-amber-600"
+                                    : "text-rose-600"
+                                }
+                              >
+                                Spam {live.moz.spamScore ?? "-"}%
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-muted-foreground">Moz key optional</span>
+                          )}
+                        </td>
+                        <td className="py-3 pr-4 min-w-[220px] text-muted-foreground leading-relaxed">
+                          {item.howToGet}
+                        </td>
+                        <td className="py-3 text-right whitespace-nowrap">
+                          <a
+                            href={item.submitUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-secondary hover:bg-accent hover:text-white font-bold transition-colors"
+                          >
+                            Open <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

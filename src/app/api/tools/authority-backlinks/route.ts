@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import * as cheerio from "cheerio";
 import { isPrivateOrReservedHost } from "@/lib/seo-crawler";
 import { db } from "@/lib/db";
+import { BACKLINK_OPPORTUNITIES } from "@/lib/backlink-opportunities";
 
 export const maxDuration = 25;
 
@@ -504,9 +505,97 @@ export async function POST(req: NextRequest) {
   const start = Date.now();
   try {
     const body = await req.json();
-    const mode = body?.mode === "backlinks" ? "backlinks" : "authority";
+    const mode = body?.mode === "backlinks" ? "backlinks" : body?.mode === "opportunities" ? "opportunities" : "authority";
     const mozToken = typeof body?.mozToken === "string" ? body.mozToken.trim() : "";
     const openPageRankKey = typeof body?.openPageRankKey === "string" ? body.openPageRankKey.trim() : "";
+
+    if (mode === "opportunities") {
+      const requestedDomains: string[] = Array.isArray(body?.domains)
+        ? body.domains.map((d: unknown) => String(d).trim().toLowerCase()).filter(Boolean)
+        : [];
+      const selectedSites =
+        requestedDomains.length > 0
+          ? BACKLINK_OPPORTUNITIES.filter((o) => requestedDomains.includes(o.domain)).slice(0, 12)
+          : BACKLINK_OPPORTUNITIES.slice(0, 12);
+
+      const siteDomains = selectedSites.map((s) => s.domain);
+      const [oprRes, mozRes, liveStatuses] = await Promise.all([
+        getOpenPageRank(siteDomains, openPageRankKey),
+        getMozMetrics(
+          siteDomains.map((d) => ({ query: d, scope: "domain" as const })),
+          mozToken
+        ),
+        Promise.all(
+          selectedSites.map(async (site) => {
+            const [tranco, probe] = await Promise.all([
+              getTrancoRank(site.domain),
+              (async () => {
+                try {
+                  const res = await fetch(site.submitUrl, {
+                    method: "GET",
+                    redirect: "follow",
+                    signal: AbortSignal.timeout(4000),
+                    headers: {
+                      "User-Agent": "Mozilla/5.0 (compatible; SEONewsroom-BacklinkVerifier/1.0; +https://seonewsroom.in)",
+                      Accept: "text/html,application/xhtml+xml",
+                    },
+                  });
+                  return {
+                    httpStatus: res.status,
+                    liveStatus:
+                      res.status >= 200 && res.status < 400
+                        ? "working"
+                        : res.status === 403 || res.status === 429
+                        ? "browser_active"
+                        : "unreachable",
+                  };
+                } catch {
+                  return { httpStatus: 0, liveStatus: "unreachable" };
+                }
+              })(),
+            ]);
+            return { site, tranco, probe };
+          })
+        ),
+      ]);
+
+      const verified = liveStatuses.map(({ site, tranco, probe }) => {
+        const mozDom = mozRes.results.find((r: any) => r.query === site.domain && r.scope === "domain");
+        const opr = oprRes.byDomain[site.domain] || null;
+        return {
+          id: site.id,
+          domain: site.domain,
+          httpStatus: probe.httpStatus,
+          liveStatus: probe.liveStatus,
+          trancoRank: tranco.inTopMillion ? tranco.latestRank : null,
+          openPageRankDecimal: opr?.pageRankDecimal ?? null,
+          moz: {
+            domainAuthority: mozDom?.domainAuthority ?? null,
+            pageAuthority: mozDom?.pageAuthority ?? null,
+            spamScore: mozDom?.spamScore ?? null,
+          },
+        };
+      });
+
+      try {
+        await db.toolUsage.create({
+          data: { toolSlug: "backlink-checker", executionTimeMs: Date.now() - start },
+        });
+      } catch {}
+
+      return NextResponse.json({
+        success: true,
+        data: {
+          mode: "opportunities",
+          mozConfigured: mozRes.configured,
+          mozError: mozRes.error,
+          openPageRankConfigured: oprRes.configured,
+          openPageRankError: oprRes.error,
+          results: verified,
+          latencyMs: Date.now() - start,
+        },
+      });
+    }
 
     if (mode === "authority") {
       const rawInputs: string[] = Array.isArray(body?.targets)
