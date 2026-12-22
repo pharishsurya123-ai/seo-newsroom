@@ -10,7 +10,9 @@ import {
 } from "./keyword-opportunity";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
+function getGroqApiKey(): string {
+  return (process.env.GROQ_API_KEY || "").trim();
+}
 
 // Rotate curated blue-ocean India/Tamil/GSC/Technical seeds daily so upcoming blogs target winnable Page-1 queries
 const DAILY_WINNABLE_SEED_POOLS: { seed: string; hl: string; gl: string }[][] = [
@@ -210,13 +212,16 @@ ${existingTitles.slice(0, 80).map((t) => `- ${t}`).join("\n")}
 
 Output the JSON with exactly ${count} fresh high-opportunity topics now.`;
 
+  const groqApiKey = getGroqApiKey();
+  if (!groqApiKey) return [];
+
   const models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
   for (const model of models) {
     try {
       const res = await fetch(GROQ_API_URL, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${GROQ_API_KEY}`,
+          Authorization: `Bearer ${groqApiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -231,6 +236,9 @@ Output the JSON with exactly ${count} fresh high-opportunity topics now.`;
         }),
       });
 
+      if (res.status === 401) {
+        throw new Error("Groq API rejected GROQ_API_KEY (401 Invalid API Key) during topic planning.");
+      }
       if (!res.ok) continue;
       const data = await res.json();
       const raw = data.choices?.[0]?.message?.content || "";
@@ -238,7 +246,9 @@ Output the JSON with exactly ${count} fresh high-opportunity topics now.`;
       if (Array.isArray(parsed?.topics) && parsed.topics.length > 0) {
         return parsed.topics.slice(0, count);
       }
-    } catch {}
+    } catch (err: any) {
+      if (String(err?.message || "").includes("401")) throw err;
+    }
   }
   return [];
 }
@@ -254,7 +264,11 @@ export async function runLiveTrendsAutoPublish(
   publishedCount: number;
   articles: GeneratedArticleResult[];
   trendsDiscovered: number;
+  errors: string[];
 }> {
+  if (!getGroqApiKey()) {
+    throw new Error("GROQ_API_KEY environment variable is missing.");
+  }
   const safeCount = Math.min(Math.max(count, 1), 3);
   const baseUrl = getBaseUrl();
 
@@ -312,12 +326,15 @@ export async function runLiveTrendsAutoPublish(
   const existingTitles = existingPosts.map((p) => p.title);
   const validCategories = categories.map((c) => c.slug);
 
-  // Run multi-engine demand, Low-KD competition filter & search intent + PAA miner
-  const scoredOpportunities = await discoverLowKdOpportunities({
-    seeds: autocompleteSeeds,
-    existingTitles,
-    topN: 8,
-  });
+  // Run multi-engine demand, Low-KD competition filter & search intent + PAA miner (bounded to 10s for Vercel 60s limit)
+  const scoredOpportunities = await Promise.race([
+    discoverLowKdOpportunities({
+      seeds: autocompleteSeeds,
+      existingTitles,
+      topN: 8,
+    }).catch(() => [] as ScoredKeywordOpportunity[]),
+    new Promise<ScoredKeywordOpportunity[]>((resolve) => setTimeout(() => resolve([]), 10000)),
+  ]);
 
   let plannedTopics = await planLiveTopicsWithGroq({
     count: safeCount,
@@ -382,6 +399,7 @@ export async function runLiveTrendsAutoPublish(
 
   const publishedArticles: GeneratedArticleResult[] = [];
   const allGeneratedArticles: GeneratedArticleResult[] = [];
+  const errors: string[] = [];
 
   // Process in 2 fast concurrent waves with distinct model rotation per article
   const waves = [plannedTopics.slice(0, 3), plannedTopics.slice(3)];
@@ -435,7 +453,9 @@ export async function runLiveTrendsAutoPublish(
           publishedArticles.push(r.value);
         }
       } else {
-        console.warn("Wave article generation warning:", r.reason?.message || r.reason);
+        const msg = r.reason?.message || String(r.reason);
+        errors.push(msg);
+        console.warn("Wave article generation warning:", msg);
       }
     }
 
@@ -479,5 +499,6 @@ export async function runLiveTrendsAutoPublish(
     publishedCount: publishedArticles.length,
     articles: allGeneratedArticles,
     trendsDiscovered: liveNews.length + googleTrends.length,
+    errors,
   };
 }

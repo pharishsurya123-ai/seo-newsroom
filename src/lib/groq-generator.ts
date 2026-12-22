@@ -9,7 +9,9 @@ import {
 } from "./pixabay";
 
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_API_KEY = process.env.GROQ_API_KEY || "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";
+function getGroqApiKey(): string {
+  return (process.env.GROQ_API_KEY || "").trim();
+}
 
 export interface GenerateArticleOptions {
   topic: string;
@@ -345,10 +347,16 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
     { model: "openai/gpt-oss-120b", useJsonFormat: false },
     { model: "openai/gpt-oss-20b", useJsonFormat: false },
   ];
+  const groqApiKey = getGroqApiKey();
+  if (!groqApiKey) {
+    throw new Error("GROQ_API_KEY environment variable is missing.");
+  }
+
   let parsed: any = null;
   let bestFallbackParsed: any = null;
   let bestFallbackModel = "";
   let successModel = "";
+  let lastGroqError = "";
 
   for (let idx = 0; idx < attempts.length; idx++) {
     const { model, useJsonFormat } = attempts[idx];
@@ -369,13 +377,19 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
       const res = await fetch(GROQ_API_URL, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${GROQ_API_KEY}`,
+          Authorization: `Bearer ${groqApiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify(payload),
       });
 
+      if (res.status === 401) {
+        const errText = await res.text();
+        throw new Error(`Groq API rejected GROQ_API_KEY (401): ${errText.slice(0, 200)}`);
+      }
+
       if (res.status === 429) {
+        lastGroqError = `HTTP 429 on ${model}`;
         const nextAttempt = attempts[idx + 1];
         const isDifferentModel = nextAttempt && nextAttempt.model !== model;
         // Hop immediately to the next distinct model bucket; only cool down briefly on same-model retry
@@ -402,13 +416,19 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
               bestFallbackModel = `${model}${useJsonFormat ? "" : " (relaxed-json)"}`;
             }
           }
+          lastGroqError = `Model ${model} returned undersized content (${bodyLen} chars)`;
           console.warn(`Groq model ${model} returned undersized content (${bodyLen} chars), trying next fallback...`);
         }
       } else {
         const errText = await res.text();
+        lastGroqError = `HTTP ${res.status} on ${model}: ${errText.slice(0, 160)}`;
         console.warn(`Groq model ${model} (json=${useJsonFormat}) failed:`, errText);
       }
     } catch (err: any) {
+      if (String(err?.message || "").includes("401")) {
+        throw err;
+      }
+      lastGroqError = err?.message || String(err);
       console.warn(`Groq request error on model ${model}:`, err.message);
     }
   }
@@ -419,7 +439,7 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
   }
 
   if (!parsed) {
-    throw new Error("Failed to receive a valid generation from Groq API.");
+    throw new Error(`Failed to receive a valid generation from Groq API.${lastGroqError ? ` Last error: ${lastGroqError}` : ""}`);
   }
 
   // 7. Ensure clean keyword-first unique slug without noisy numeric suffixes unless collision occurs

@@ -10,7 +10,8 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:seed": "npx tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "sync": "node scripts/sync-laptop.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.21.1",

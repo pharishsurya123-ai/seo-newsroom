@@ -14,29 +14,42 @@
 
 ---
 
-## 2. Quick Setup on Your New Laptop
+## 2. Quick Setup & 2-Laptop Sync Workflow
 
-1. Copy the entire `seo-newsroom` folder (minus `node_modules/` and `.next/`, OR copy with `.env` privately via USB/Pendrive).
-2. Open terminal inside `seo-newsroom` and install dependencies:
+### Daily 2-Laptop Switch (Own Laptop <-> Office Laptop)
+1. **Before starting work on either laptop:** Run the built-in sync helper:
+   ```powershell
+   npm run sync
+   ```
+   *(Safely checks for uncommitted work, pulls `origin/main`, runs `npm install` + `prisma generate`, checks `.env`, and verifies `tsc --noEmit`.)*
+2. **When finishing work on either laptop:** Commit and push your changes so the other laptop stays in sync:
+   ```powershell
+   git add -A
+   git commit -m "your message"
+   git push origin main
+   ```
+
+### First-Time Setup on a New Laptop
+1. Clone from GitHub (or use GitHub Desktop), then open terminal inside `seo-newsroom`:
    ```powershell
    npm install
    npx prisma generate
    ```
-3. **Environment Variables:** Ensure `.env` exists locally (never commit `.env` to public GitHub). Required keys used in `.env`:
+2. **Environment Variables:** Ensure `.env` exists locally (never commit `.env` to GitHub). Required keys used in `.env`:
    - `DATABASE_URL`
    - `NEXTAUTH_SECRET`
    - `NEXTAUTH_URL`
    - `NEXT_PUBLIC_APP_URL`
-   - `GROQ_API_KEY`
+   - `GROQ_API_KEY` *(Required in Vercel Production too — auto-publisher sends an email alert to `ADMIN_NOTIFICATION_EMAIL` if any cron run fails or publishes 0 posts)*
    - `ADMIN_NOTIFICATION_EMAIL`
    - `SMTP_USER`
    - `SMTP_PASS`
-   *(Tip: On Vercel, production env vars are already saved — once logged in via `npx vercel login` and linked with `npx vercel link`, you can run `npx vercel env pull .env.local` if needed.)*
-4. **Typecheck Before Every Deploy:**
+   *(Tip: On Vercel, once logged in via `npx vercel login` and linked with `npx vercel link`, run `npx vercel env pull .env` — note that Vercel `Secret` env vars are hidden from CLI pull and must be configured in Vercel Dashboard if rotated.)*
+3. **Typecheck Before Every Deploy:**
    ```powershell
    .\node_modules\.bin\tsc.cmd --noEmit
    ```
-5. **Deploy to Production:**
+4. **Deploy to Production:**
    ```powershell
    npx.cmd vercel --prod --yes
    ```

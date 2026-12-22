@@ -288,3 +288,60 @@ export async function sendSubscriberNotification(params: {
 
   return { sent: false, queued: true };
 }
+
+export async function sendCronAlertNotification(params: {
+  slot: string;
+  requestedCount: number;
+  publishedCount: number;
+  errorMessage: string;
+  details?: string[];
+}) {
+  const { slot, requestedCount, publishedCount, errorMessage, details = [] } = params;
+  const baseUrl = getBaseUrl();
+  const subject = `[SEO Newsroom Alert] Auto-Publisher (${slot}) Published ${publishedCount}/${requestedCount}`;
+
+  const detailsHtml =
+    details.length > 0
+      ? `<ul>${details.map((d) => `<li><code>${d}</code></li>`).join("")}</ul>`
+      : "";
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1e293b; padding: 20px; }
+    .box { border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: 20px; max-width: 600px; margin: 0 auto; background: #fff; }
+    .badge { background: #dc2626; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+    pre { background: #f8fafc; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <span class="badge">Cron Failure Alert</span>
+    <h2 style="margin: 12px 0 8px;">Auto-Publisher Attention Needed (${slot})</h2>
+    <p><strong>Published:</strong> ${publishedCount} / ${requestedCount}</p>
+    <p><strong>Time (UTC):</strong> ${new Date().toISOString()}</p>
+    <pre>${errorMessage}</pre>
+    ${detailsHtml}
+    <p><a href="${baseUrl}/admin">Open Admin Dashboard</a></p>
+  </div>
+</body>
+</html>
+`;
+
+  const transport = getTransporter();
+  if (!transport) return { sent: false };
+  try {
+    await transport.sendMail({
+      from: `"SEO Newsroom Cron Monitor" <${SMTP_USER}>`,
+      to: ADMIN_EMAIL,
+      subject,
+      html,
+    });
+    return { sent: true };
+  } catch (err: any) {
+    console.warn("[Email Service] Cron alert email failed:", err?.message || err);
+    return { sent: false };
+  }
+}

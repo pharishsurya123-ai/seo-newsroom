@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { runLiveTrendsAutoPublish, type PublishSlot } from "@/lib/live-trends-publisher";
+import { sendCronAlertNotification } from "@/lib/email-service";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -45,6 +46,8 @@ export async function POST(req: NextRequest) {
 }
 
 async function handleAutoPublish(req: NextRequest) {
+  let count = 1;
+  let slot: PublishSlot = "default";
   try {
     const authorized = await isAuthorized(req);
     if (!authorized) {
@@ -54,8 +57,6 @@ async function handleAutoPublish(req: NextRequest) {
       );
     }
 
-    let count = 1;
-    let slot: PublishSlot = "default";
     try {
       const qSlot = req.nextUrl.searchParams.get("slot");
       if (qSlot === "morning" || qSlot === "afternoon" || qSlot === "evening") {
@@ -81,6 +82,19 @@ async function handleAutoPublish(req: NextRequest) {
         revalidatePath("/news");
         revalidatePath("/blog");
       } catch {}
+    } else {
+      await Promise.race([
+        sendCronAlertNotification({
+          slot,
+          requestedCount: count,
+          publishedCount: result.publishedCount,
+          errorMessage:
+            result.errors[0] ||
+            "Auto-publisher completed with 0 published articles (check draft holds, Pixabay, or Groq API).",
+          details: result.errors,
+        }),
+        new Promise((r) => setTimeout(r, 4000)),
+      ]);
     }
 
     return NextResponse.json({
@@ -90,10 +104,20 @@ async function handleAutoPublish(req: NextRequest) {
       requestedCount: count,
       trendsDiscovered: result.trendsDiscovered,
       articles: result.articles,
+      errors: result.errors,
       message: `Cloud Auto-Publisher generated and published ${result.publishedCount} live Google Trends & keyword-researched articles into Neon Postgres!`,
     });
   } catch (err: any) {
     console.error("Cloud Auto-publisher error:", err);
+    await Promise.race([
+      sendCronAlertNotification({
+        slot,
+        requestedCount: count,
+        publishedCount: 0,
+        errorMessage: err?.message || "Auto-publishing batch failed",
+      }),
+      new Promise((r) => setTimeout(r, 4000)),
+    ]);
     return NextResponse.json(
       { error: err.message || "Auto-publishing batch failed" },
       { status: 500 }
