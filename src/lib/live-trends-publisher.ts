@@ -169,7 +169,10 @@ const SEO_HEADLINE_FILTER =
   /\b(seo|search engine|google update|core update|spam update|search console|googlebot|crawling|crawl budget|indexing|sitemap|robots\.txt|canonical|schema|structured data|core web vitals|inp|lcp|cls|serp|ranking|ai overview|ai overviews|ai mode|chatgpt search|perplexity|google discover|google business profile|bing webmaster|search liaison|search central|backlink|page experience|llms\.txt)\b/i;
 
 const OFF_TOPIC_NEWS_FILTER =
-  /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl|horoscope|weather|gold price|share price)\b/i;
+  /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl|horoscope|weather|gold price|share price|best seo agency|top seo company|seo agency in .* helps)\b/i;
+
+const PR_SPAM_SOURCE_FILTER =
+  /\b(openpr|ein presswire|issuewire|prweb|pr newswire|globenewswire|ab newswire|digital journal|menafn)\b/i;
 
 const FOREIGN_REGION_FILTER =
   /\b(zurich|china|chinese|beijing|shanghai|hong kong|tokyo|japan|london|uk|britain|europe|european|eu|germany|berlin|france|paris|spain|madrid|canada|australia|sydney|usa|u\.s\.|united states|america|california|new york|texas|florida|singapore|brazil|russia|korea)\b/i;
@@ -220,7 +223,9 @@ async function fetchRssItems(
         title = title.slice(0, -(` - ${publisherSource}`).length).trim();
       }
 
+      const finalSource = publisherSource || source;
       if (!title) return;
+      if (PR_SPAM_SOURCE_FILTER.test(finalSource)) return;
       if (OFF_TOPIC_NEWS_FILTER.test(title)) return;
       if (isForeignOnlyHeadline(title)) return;
       if (options?.filterSeo && !SEO_HEADLINE_FILTER.test(title)) return;
@@ -425,7 +430,17 @@ Output the JSON with exactly ${count} fresh topics now.`;
       }
       if (!res.ok) continue;
       const data = await res.json();
-      const raw = data.choices?.[0]?.message?.content || "";
+      let raw = (data.choices?.[0]?.message?.content || "")
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      const firstBrace = raw.indexOf("{");
+      const lastBrace = raw.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        raw = raw.slice(firstBrace, lastBrace + 1);
+      }
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed?.topics) && parsed.topics.length > 0) {
         return parsed.topics.slice(0, count);

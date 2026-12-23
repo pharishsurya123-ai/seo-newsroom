@@ -281,7 +281,10 @@ const SEO_NEWS_RELEVANCE_RE =
   /\b(seo|search engine|google update|core update|spam update|search console|googlebot|crawling|indexing|sitemap|ai overview|ai overviews|ai mode|chatgpt search|perplexity|bing webmaster|search liaison|search central|serp|ranking)\b/i;
 
 const OFF_TOPIC_NEWS_RE =
-  /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl)\b/i;
+  /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl|best seo agency|top seo company|seo agency in .* helps)\b/i;
+
+const PR_SPAM_SOURCE_RE =
+  /\b(openpr|ein presswire|issuewire|prweb|pr newswire|globenewswire|ab newswire|digital journal|menafn)\b/i;
 
 const FOREIGN_REGION_RE =
   /\b(zurich|china|chinese|beijing|shanghai|hong kong|tokyo|japan|london|uk|britain|europe|european|eu|germany|berlin|france|paris|spain|madrid|canada|australia|sydney|usa|u\.s\.|united states|america|california|new york|texas|florida|singapore|brazil|russia|korea)\b/i;
@@ -330,7 +333,9 @@ async function fetchExternalNewsFeed(
         rawTitle = rawTitle.slice(0, -(` - ${publisherSource}`).length).trim();
       }
 
+      const resolvedSource = publisherSource || defaultSource;
       if (!rawTitle || !rawLink.startsWith("http")) return;
+      if (PR_SPAM_SOURCE_RE.test(resolvedSource)) return;
       if (OFF_TOPIC_NEWS_RE.test(rawTitle) || isForeignOnlyNewsTitle(rawTitle) || !SEO_NEWS_RELEVANCE_RE.test(rawTitle)) return;
 
       const ts = rawDate ? new Date(rawDate).getTime() : 0;
