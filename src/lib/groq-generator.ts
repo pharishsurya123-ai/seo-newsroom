@@ -272,14 +272,14 @@ CRITICAL ARCHITECTURAL RULES FOR GOOGLE PAGE-1 & AEO/GEO RANKING:
 - Intro Paragraph (First 100 words): MUST contain the Primary Focus Keyword cleanly in natural prose, written differently from metaDescription/excerpt.
 - H2 (Major Section Headings): Organize 4 to 6 comprehensive <h2> sections. Keep <strong> bolding natural and sparse (bold a key term at most 2–3 times across the ENTIRE article — NEVER repeatedly bold exact-match keywords).
 
-2. EVIDENCE, ORIGINALITY & INDIA / TAMIL ANGLE:
+2. EVIDENCE, ORIGINALITY & STRICT INDIA / TAMIL SEO FRAMING:
 The HTML body in "content" MUST BE ${
     type === "NEWS"
-      ? "A CRISP, FACTUAL BREAKING NEWS DISPATCH OF 700 TO 1,050 WORDS"
+      ? "A CRISP, FACTUAL INDIA-FOCUSED BREAKING SEO NEWS DISPATCH OF 700 TO 1,050 WORDS"
       : "COMPREHENSIVE AND EXCEED 1,000 WORDS (target 1,050 - 1,450 words)"
   }.
 - NEVER invent speculative metrics, fake document terms, or unverified scoring names (e.g., never fabricate internal Google formulas unless quoting a documented public source).
-- Where relevant, add practical India & Tamil Nadu search/business context, Search Console workflow checks, and reproducible technical steps.${
+- Write strictly for **Indian SEO practitioners, Indian websites, Indian ecommerce/local businesses, and Tamil Nadu search audiences** — highlight Google India SERP behavior, Search Console verification steps, and practical Indian business takeaways. NEVER center China, US-local, or European city-specific events.${
     sourceUrl
       ? `\n- PRIMARY SOURCE ATTRIBUTION (MANDATORY FOR NEWS): Link directly to the verified primary source using <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">${
           sourceName || "Original Report"

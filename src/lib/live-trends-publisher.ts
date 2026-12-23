@@ -171,6 +171,16 @@ const SEO_HEADLINE_FILTER =
 const OFF_TOPIC_NEWS_FILTER =
   /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl|horoscope|weather|gold price|share price)\b/i;
 
+const FOREIGN_REGION_FILTER =
+  /\b(zurich|china|chinese|beijing|shanghai|hong kong|tokyo|japan|london|uk|britain|europe|european|eu|germany|berlin|france|paris|spain|madrid|canada|australia|sydney|usa|u\.s\.|united states|america|california|new york|texas|florida|singapore|brazil|russia|korea)\b/i;
+
+function isForeignOnlyHeadline(title: string): boolean {
+  if (/\b(india|indian|tamil|bengaluru|bangalore|chennai|mumbai|delhi|hyderabad)\b/i.test(title)) {
+    return false;
+  }
+  return FOREIGN_REGION_FILTER.test(title);
+}
+
 async function fetchRssItems(
   source: string,
   url: string,
@@ -212,6 +222,7 @@ async function fetchRssItems(
 
       if (!title) return;
       if (OFF_TOPIC_NEWS_FILTER.test(title)) return;
+      if (isForeignOnlyHeadline(title)) return;
       if (options?.filterSeo && !SEO_HEADLINE_FILTER.test(title)) return;
 
       const rawDesc = $(el).find("description, summary").first().text() || "";
@@ -243,9 +254,23 @@ function selectFreshBreakingNews(
   maxItems = 24
 ): LiveFeedItem[] {
   const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const isIndiaSignal = (item: LiveFeedItem) =>
+    /\b(india|indian|tamil|chennai|bengaluru|mumbai|delhi|hyderabad)\b/i.test(
+      `${item.source} ${item.title}`
+    );
+
   const recentSorted = rawItems
-    .filter((item) => item.pubDateMs === 0 || item.pubDateMs >= sevenDaysAgoMs)
-    .sort((a, b) => b.pubDateMs - a.pubDateMs);
+    .filter(
+      (item) =>
+        !isForeignOnlyHeadline(item.title) &&
+        (item.pubDateMs === 0 || item.pubDateMs >= sevenDaysAgoMs)
+    )
+    .sort((a, b) => {
+      const aIn = isIndiaSignal(a) ? 1 : 0;
+      const bIn = isIndiaSignal(b) ? 1 : 0;
+      if (aIn !== bIn) return bIn - aIn;
+      return b.pubDateMs - a.pubDateMs;
+    });
 
   const selected: LiveFeedItem[] = [];
   const sourceCounts = new Map<string, number>();
@@ -294,26 +319,27 @@ async function planLiveTopicsWithGroq(params: {
 
   const slotDirective =
     slot === "morning"
-      ? `SLOT GOAL (MORNING BREAKING SEO NEWS WIRE — ${count} STORIES): Pick the ${count} FRESHEST, DISTINCT breaking Search Engine / Google Search / AI Search / Core Update news stories from LIVE SEARCH INDUSTRY HEADLINES below and output ALL of them with "type": "NEWS". Cover diverse top competitor angles (Google Search updates, Search Engine Land / Roundtable / SEJ breaking findings, AI Overviews / ChatGPT Search / Perplexity shifts).`
+      ? `SLOT GOAL (MORNING INDIA SEO NEWS WIRE — ${count} STORIES): Pick the ${count} FRESHEST, DISTINCT India SEO / Google Search India / AI Search India / Tamil Search news stories from LIVE SEARCH INDUSTRY HEADLINES below and output ALL of them with "type": "NEWS". Focus strictly on India-relevant SEO news (never foreign city/country events like China, Zurich, UK, or US-only local updates).`
       : slot === "afternoon" || slot === "night"
-      ? `SLOT GOAL (${slot.toUpperCase()} BREAKING US/GLOBAL SEO NEWS WIRE — ${count} STORIES): Competitors publish breaking SEO & AI Search news round-the-clock. Pick the ${count} NEWEST uncovered breaking stories from LIVE SEARCH INDUSTRY HEADLINES (prefer "Just now" or "< 24h ago" items) and output ALL of them with "type": "NEWS".`
+      ? `SLOT GOAL (${slot.toUpperCase()} INDIA SEO NEWS WIRE — ${count} STORIES): Pick the ${count} NEWEST uncovered India-relevant SEO & Google Search breaking stories from LIVE SEARCH INDUSTRY HEADLINES and output ALL of them with "type": "NEWS". Frame every dispatch for Indian websites, agencies, and businesses.`
       : slot === "evening" && count >= 3
-      ? `SLOT GOAL (EVENING MIX — ${count - 1} BREAKING NEWS + 1 LOW-KD BLOG): Items 1 to ${count - 1} MUST be distinct breaking SEO News dispatches ("type": "NEWS") covering today's freshest uncovered stories from LIVE SEARCH INDUSTRY HEADLINES. The final item MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS (including India/Tamil opportunities).`
+      ? `SLOT GOAL (EVENING INDIA MIX — ${count - 1} INDIA SEO NEWS + 1 LOW-KD INDIA/TAMIL BLOG): Items 1 to ${count - 1} MUST be distinct India-focused SEO News dispatches ("type": "NEWS") covering today's freshest uncovered stories from LIVE SEARCH INDUSTRY HEADLINES. The final item MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS (prioritize India/Tamil opportunities).`
       : slot === "evening" && count >= 2
-      ? `SLOT GOAL (EVENING MIX — 1 NEWS + 1 LOW-KD BLOG): Item 1 MUST be a breaking SEO News dispatch ("type": "NEWS") covering a real story from LIVE SEARCH INDUSTRY HEADLINES. Item 2 MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
+      ? `SLOT GOAL (EVENING INDIA MIX — 1 NEWS + 1 LOW-KD BLOG): Item 1 MUST be an India-relevant SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES. Item 2 MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
       : count >= 2
-      ? `SLOT GOAL (BALANCED DAILY MIX): Include ${Math.max(1, count - 1)} breaking SEO News dispatch(es) ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES and 1 evergreen Low-KD tutorial ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
-      : `SLOT GOAL: Choose whichever gives the highest timely search value — prioritize a breaking SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES if a fresh (<24h) story is uncovered, else a winnable Low-KD query ("type": "BLOG").`;
+      ? `SLOT GOAL (BALANCED INDIA DAILY MIX): Include ${Math.max(1, count - 1)} India-focused SEO News dispatch(es) ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES and 1 evergreen Low-KD tutorial ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
+      : `SLOT GOAL: Prioritize a fresh India-focused SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES, or a winnable India/Tamil Low-KD query ("type": "BLOG").`;
 
-  const systemPrompt = `You are the Managing SEO Editor & Blue-Ocean Keyword Strategist at SEO Newsroom (https://seonewsroom.in), serving Indian & global search practitioners and Tamil website owners.
-Analyze the live breaking search industry headlines (sorted newest-first with age & source URL), Google Autocomplete long-tail suggestions, and Google Trends signals below, then select ${count} WINNABLE topic(s) so SEO Newsroom matches top SEO news publications (Search Engine Land, Search Engine Roundtable, Search Engine Journal) in speed and breadth while also ranking for Page-1 tutorials.
+  const systemPrompt = `You are the Managing SEO Editor & Blue-Ocean Keyword Strategist at SEO Newsroom (https://seonewsroom.in), serving Indian search practitioners, Indian digital businesses, and Tamil Nadu website owners.
+Analyze the live India & Search industry headlines (India headlines prioritized first, sorted newest-first with age & source URL), Google Autocomplete India suggestions, and Google Trends India signals below, then select ${count} WINNABLE topic(s) strictly relevant to India SEO & Google Search India.
 
 ${slotDirective}
 
 CRITICAL TOPIC & KEYWORD RULES:
-1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] } — every topic MUST cover a DIFFERENT news event/story.
-2. For "NEWS" topics, pick the FRESHEST uncovered headlines from LIVE SEARCH INDUSTRY HEADLINES (Google Search Status Dashboard, Search Engine Land, Search Engine Roundtable, Search Engine Journal, Google Search Central, Google News Breaking SEO/AI, Semrush, Ahrefs). Always copy the exact matching "sourceUrl" and "sourceName" from the chosen headline, and NEVER invent fake update names or speculative metrics.
-3. For "BLOG" topics, PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST — verified for real demand AND low competition.
+1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] } — every topic MUST cover a DIFFERENT story.
+2. STRICT INDIA-ONLY GEOGRAPHY RULE: ONLY publish India SEO news (Indian brands, Google India, Indian ecommerce/local SEO, Tamil search, or Google Search / Search Console / Core Updates framed strictly around their impact on Indian websites). NEVER select foreign-region/China/US-local/European-city events (e.g., Zurich, China, UK, New York, Madrid, Tokyo).
+3. For "NEWS" topics, pick the FRESHEST uncovered headlines from LIVE SEARCH INDUSTRY HEADLINES. Always copy the exact matching "sourceUrl" and "sourceName" from the chosen headline, and NEVER invent fake update names or speculative metrics.
+4. For "BLOG" topics, PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST — verified for real India/Tamil demand AND low competition.
 4. NEVER pick broad head terms like "what is SEO" or "SEO basics", and NEVER pick any story already covered in ALREADY PUBLISHED TITLES.
 5. Analyze exact user search intent and include real PAA sub-questions in secondaryKeywords.
 6. Each item MUST include:
@@ -442,16 +468,13 @@ export async function runLiveTrendsAutoPublish(
 
   const [
     statusIncidents,
-    gNewsBreakingUS,
-    gNewsAiSearch,
-    gNewsSel,
-    gNewsIN,
+    gNewsIndiaSeo,
+    gNewsIndiaDigital,
     sej,
     ser,
     gscBlog,
     semrush,
     ahrefs,
-    gtUS,
     gtIN,
     existingPosts,
     categories,
@@ -460,36 +483,23 @@ export async function runLiveTrendsAutoPublish(
   ] = await Promise.all([
     fetchGoogleStatusHeadlines(),
     fetchRssItems(
-      "Google News SEO",
-      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22+OR+%22Search+Console%22)+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+      "India SEO News",
+      "https://news.google.com/rss/search?q=(%22SEO%22+OR+%22Search+Console%22+OR+%22Google+Business+Profile%22+OR+%22AI+Overviews%22+OR+%22Core+Update%22)+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      14,
+      { isGoogleNews: true, filterSeo: true }
+    ),
+    fetchRssItems(
+      "India Digital SEO",
+      "https://news.google.com/rss/search?q=(%22Local+SEO%22+OR+%22Ecommerce+SEO%22+OR+%22Digital+Marketing%22+OR+%22Tamil+Nadu%22+OR+%22Google+Search%22)+India+SEO+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
       12,
       { isGoogleNews: true, filterSeo: true }
     ),
-    fetchRssItems(
-      "AI Search Wire",
-      "https://news.google.com/rss/search?q=(%22Google+AI+Overviews%22+OR+%22ChatGPT+Search%22+OR+%22Perplexity%22+OR+%22AI+Mode%22+OR+%22Google+Discover%22)+when%3A2d&hl=en-US&gl=US&ceid=US:en",
-      10,
-      { isGoogleNews: true, filterSeo: true }
-    ),
-    fetchRssItems(
-      "Search Engine Land",
-      "https://news.google.com/rss/search?q=site:searchengineland.com+when:3d&hl=en-US&gl=US&ceid=US:en",
-      10,
-      { isGoogleNews: true }
-    ),
-    fetchRssItems(
-      "India Search News",
-      "https://news.google.com/rss/search?q=(%22SEO%22+OR+%22Search+Console%22+OR+%22Core+Update%22+OR+%22Google+Business+Profile%22+OR+%22AI+Overviews%22)+when%3A3d&hl=en-IN&gl=IN&ceid=IN:en",
-      8,
-      { isGoogleNews: true, filterSeo: true }
-    ),
-    fetchRssItems("Search Engine Journal", "https://www.searchenginejournal.com/feed/", 10),
-    fetchRssItems("Search Engine Roundtable", "https://www.seroundtable.com/index.rdf", 10),
+    fetchRssItems("Search Engine Journal", "https://www.searchenginejournal.com/feed/", 8),
+    fetchRssItems("Search Engine Roundtable", "https://www.seroundtable.com/index.rdf", 8),
     fetchRssItems("Google Search Central", "https://feeds.feedburner.com/blogspot/amDG", 6),
     fetchRssItems("Semrush Blog", "https://www.semrush.com/blog/feed/", 6),
     fetchRssItems("Ahrefs Blog", "https://ahrefs.com/blog/feed/", 6),
-    fetchRssItems("Google Trends US", "https://trends.google.com/trending/rss?geo=US", 10),
-    fetchRssItems("Google Trends India", "https://trends.google.com/trending/rss?geo=IN", 10),
+    fetchRssItems("Google Trends India", "https://trends.google.com/trending/rss?geo=IN", 12),
     db.post.findMany({
       select: { id: true, title: true, slug: true },
       orderBy: { publishedAt: "desc" },
@@ -510,19 +520,17 @@ export async function runLiveTrendsAutoPublish(
   const validCategories = categories.map((c) => c.slug);
 
   const rawLiveNews = [
+    ...gNewsIndiaSeo,
+    ...gNewsIndiaDigital,
     ...statusIncidents,
-    ...gNewsBreakingUS,
-    ...gNewsAiSearch,
-    ...gNewsSel,
     ...ser,
     ...sej,
     ...gscBlog,
-    ...gNewsIN,
     ...semrush,
     ...ahrefs,
   ];
   const liveNews = selectFreshBreakingNews(rawLiveNews, existingTitles, 24);
-  const googleTrends = [...gtUS, ...gtIN];
+  const googleTrends = [...gtIN];
 
   // Run multi-engine Low-KD miner only when generating BLOG slots (saves ~10s on breaking-news-only runs)
   const scoredOpportunities = needsLowKdBlog

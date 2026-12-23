@@ -283,6 +283,16 @@ const SEO_NEWS_RELEVANCE_RE =
 const OFF_TOPIC_NEWS_RE =
   /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl)\b/i;
 
+const FOREIGN_REGION_RE =
+  /\b(zurich|china|chinese|beijing|shanghai|hong kong|tokyo|japan|london|uk|britain|europe|european|eu|germany|berlin|france|paris|spain|madrid|canada|australia|sydney|usa|u\.s\.|united states|america|california|new york|texas|florida|singapore|brazil|russia|korea)\b/i;
+
+function isForeignOnlyNewsTitle(title: string): boolean {
+  if (/\b(india|indian|tamil|chennai|bengaluru|bangalore|mumbai|delhi|hyderabad)\b/i.test(title)) {
+    return false;
+  }
+  return FOREIGN_REGION_RE.test(title);
+}
+
 async function fetchExternalNewsFeed(
   defaultSource: string,
   feedUrl: string,
@@ -321,7 +331,7 @@ async function fetchExternalNewsFeed(
       }
 
       if (!rawTitle || !rawLink.startsWith("http")) return;
-      if (OFF_TOPIC_NEWS_RE.test(rawTitle) || !SEO_NEWS_RELEVANCE_RE.test(rawTitle)) return;
+      if (OFF_TOPIC_NEWS_RE.test(rawTitle) || isForeignOnlyNewsTitle(rawTitle) || !SEO_NEWS_RELEVANCE_RE.test(rawTitle)) return;
 
       const ts = rawDate ? new Date(rawDate).getTime() : 0;
       const validTs = Number.isNaN(ts) ? 0 : ts;
@@ -350,17 +360,11 @@ async function fetchExternalNewsFeed(
 export async function fetchLiveExternalSeoNews(
   limit = 3
 ): Promise<LiveExternalSeoNewsItem[]> {
-  const [gnews, selNews, roundtable, sej, gscBlog] = await Promise.all([
+  const [gnewsIN, roundtable, sej, gscBlog] = await Promise.all([
     fetchExternalNewsFeed(
-      "Google News",
-      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22+OR+%22Search+Console%22+OR+%22AI+Overviews%22)+when%3A2d&hl=en-US&gl=US&ceid=US:en",
-      10,
-      true
-    ),
-    fetchExternalNewsFeed(
-      "Search Engine Land",
-      "https://news.google.com/rss/search?q=site:searchengineland.com+when:3d&hl=en-US&gl=US&ceid=US:en",
-      6,
+      "India SEO News",
+      "https://news.google.com/rss/search?q=(%22SEO%22+OR+%22Search+Console%22+OR+%22Google+Business+Profile%22+OR+%22AI+Overviews%22+OR+%22Core+Update%22)+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      12,
       true
     ),
     fetchExternalNewsFeed(
@@ -380,9 +384,17 @@ export async function fetchLiveExternalSeoNews(
     ),
   ]);
 
-  const combined = [...selNews, ...roundtable, ...sej, ...gscBlog, ...gnews].sort(
-    (a, b) => b.publishedAtMs - a.publishedAtMs
-  );
+  const isIndiaItem = (item: LiveExternalSeoNewsItem) =>
+    /\b(india|indian|tamil|chennai|bengaluru|mumbai|delhi|hyderabad)\b/i.test(
+      `${item.source} ${item.title}`
+    );
+
+  const combined = [...gnewsIN, ...roundtable, ...sej, ...gscBlog].sort((a, b) => {
+    const aIn = isIndiaItem(a) ? 1 : 0;
+    const bIn = isIndiaItem(b) ? 1 : 0;
+    if (aIn !== bIn) return bIn - aIn;
+    return b.publishedAtMs - a.publishedAtMs;
+  });
 
   const seenTitles = new Set<string>();
   const picked: LiveExternalSeoNewsItem[] = [];
