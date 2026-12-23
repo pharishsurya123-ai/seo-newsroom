@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Sync From GitHub (Auto on Open)",
+      "type": "shell",
+      "command": "node scripts/sync-laptop.mjs",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "panel": "shared",
+        "clear": false
+      },
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      "label": "Save & Push to GitHub",
+      "type": "shell",
+      "command": "node scripts/sync-laptop.mjs --push",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Save, Push & Deploy to Vercel",
+      "type": "shell",
+      "command": "node scripts/sync-laptop.mjs --ship",
+      "problemMatcher": [],
+      "group": "build"
+    }
+  ]
+}

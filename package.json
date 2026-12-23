@@ -11,7 +11,9 @@
     "db:push": "prisma db push",
     "db:seed": "npx tsx prisma/seed.ts",
     "postinstall": "prisma generate",
-    "sync": "node scripts/sync-laptop.mjs"
+    "sync": "node scripts/sync-laptop.mjs",
+    "save": "node scripts/sync-laptop.mjs --push",
+    "ship": "node scripts/sync-laptop.mjs --ship"
   },
   "dependencies": {
     "@prisma/client": "^5.21.1",
