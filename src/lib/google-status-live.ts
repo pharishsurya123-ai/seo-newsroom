@@ -278,7 +278,10 @@ export interface LiveExternalSeoNewsItem {
 }
 
 const SEO_NEWS_RELEVANCE_RE =
-  /\b(google|seo|search|serp|ranking|algorithm|core update|spam update|search console|indexing|crawl|sitemap|ai overview|chatgpt search|perplexity|bing)\b/i;
+  /\b(seo|search engine|google update|core update|spam update|search console|googlebot|crawling|indexing|sitemap|ai overview|ai overviews|ai mode|chatgpt search|perplexity|bing webmaster|search liaison|search central|serp|ranking)\b/i;
+
+const OFF_TOPIC_NEWS_RE =
+  /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl)\b/i;
 
 async function fetchExternalNewsFeed(
   defaultSource: string,
@@ -318,7 +321,7 @@ async function fetchExternalNewsFeed(
       }
 
       if (!rawTitle || !rawLink.startsWith("http")) return;
-      if (!SEO_NEWS_RELEVANCE_RE.test(rawTitle)) return;
+      if (OFF_TOPIC_NEWS_RE.test(rawTitle) || !SEO_NEWS_RELEVANCE_RE.test(rawTitle)) return;
 
       const ts = rawDate ? new Date(rawDate).getTime() : 0;
       const validTs = Number.isNaN(ts) ? 0 : ts;

@@ -166,7 +166,10 @@ async function fetchGoogleAutocomplete(seed: string, hl = "en", gl = "us"): Prom
 }
 
 const SEO_HEADLINE_FILTER =
-  /\b(google|seo|search|serp|ranking|algorithm|core update|spam update|search console|indexing|crawl|sitemap|ai overview|ai mode|chatgpt|openai|perplexity|gemini|bing|discover|schema|core web vitals|robots\.txt)\b/i;
+  /\b(seo|search engine|google update|core update|spam update|search console|googlebot|crawling|crawl budget|indexing|sitemap|robots\.txt|canonical|schema|structured data|core web vitals|inp|lcp|cls|serp|ranking|ai overview|ai overviews|ai mode|chatgpt search|perplexity|google discover|google business profile|bing webmaster|search liaison|search central|backlink|page experience|llms\.txt)\b/i;
+
+const OFF_TOPIC_NEWS_FILTER =
+  /\b(most[- ]searched|year in search|trending searches|secures .* spot|top searched|tourist|bollywood|cricket|ipl|horoscope|weather|gold price|share price)\b/i;
 
 async function fetchRssItems(
   source: string,
@@ -208,6 +211,7 @@ async function fetchRssItems(
       }
 
       if (!title) return;
+      if (OFF_TOPIC_NEWS_FILTER.test(title)) return;
       if (options?.filterSeo && !SEO_HEADLINE_FILTER.test(title)) return;
 
       const rawDesc = $(el).find("description, summary").first().text() || "";
@@ -475,7 +479,7 @@ export async function runLiveTrendsAutoPublish(
     ),
     fetchRssItems(
       "India Search News",
-      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Search+Console%22)+when%3A2d&hl=en-IN&gl=IN&ceid=IN:en",
+      "https://news.google.com/rss/search?q=(%22SEO%22+OR+%22Search+Console%22+OR+%22Core+Update%22+OR+%22Google+Business+Profile%22+OR+%22AI+Overviews%22)+when%3A3d&hl=en-IN&gl=IN&ceid=IN:en",
       8,
       { isGoogleNews: true, filterSeo: true }
     ),
