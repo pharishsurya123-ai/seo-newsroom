@@ -35,6 +35,9 @@ export interface GenerateArticleOptions {
   featuredPixabayId?: string;
   excludePixabayIds?: Set<string>;
   preferredModelIndex?: number;
+  sourceUrl?: string;
+  sourceName?: string;
+  newsSummary?: string;
 }
 
 export interface GeneratedArticleResult {
@@ -165,6 +168,9 @@ export async function generateSeoArticle(options: GenerateArticleOptions): Promi
     autoPublish = true,
     featured = false,
     breaking = false,
+    sourceUrl,
+    sourceName,
+    newsSummary,
   } = options;
 
   // 1. Fetch categories + build Topic Cluster prioritized internal link catalogue
@@ -267,9 +273,19 @@ CRITICAL ARCHITECTURAL RULES FOR GOOGLE PAGE-1 & AEO/GEO RANKING:
 - H2 (Major Section Headings): Organize 4 to 6 comprehensive <h2> sections. Keep <strong> bolding natural and sparse (bold a key term at most 2–3 times across the ENTIRE article — NEVER repeatedly bold exact-match keywords).
 
 2. EVIDENCE, ORIGINALITY & INDIA / TAMIL ANGLE:
-The HTML body in "content" MUST BE COMPREHENSIVE AND EXCEED 1,000 WORDS (target 1,050 - 1,450 words).
+The HTML body in "content" MUST BE ${
+    type === "NEWS"
+      ? "A CRISP, FACTUAL BREAKING NEWS DISPATCH OF 700 TO 1,050 WORDS"
+      : "COMPREHENSIVE AND EXCEED 1,000 WORDS (target 1,050 - 1,450 words)"
+  }.
 - NEVER invent speculative metrics, fake document terms, or unverified scoring names (e.g., never fabricate internal Google formulas unless quoting a documented public source).
-- Where relevant, add practical India & Tamil Nadu search/business context, Search Console workflow checks, and reproducible technical steps.
+- Where relevant, add practical India & Tamil Nadu search/business context, Search Console workflow checks, and reproducible technical steps.${
+    sourceUrl
+      ? `\n- PRIMARY SOURCE ATTRIBUTION (MANDATORY FOR NEWS): Link directly to the verified primary source using <a href="${sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-accent underline font-semibold hover:opacity-80">${
+          sourceName || "Original Report"
+        }</a> inside your opening or impact section.`
+      : ""
+  }
 
 3. AI OVERVIEWS (GEO) & GOOGLE FEATURED SNIPPET CITABILITY BLUEPRINT:
 Structure the article specifically so Google AI Overviews, ChatGPT Search, and Perplexity extract passages verbatim:
@@ -319,6 +335,11 @@ Return ONLY a valid JSON object (no markdown fences):
   const intentNotesBlock = userIntentNotes
     ? `\nLive Search Intent Analysis (Solve this exact searcher need to win clicks):\n${userIntentNotes}`
     : "";
+  const sourceBlock = sourceUrl
+    ? `\nVerified Primary Source (${sourceName || "Industry Wire"}): ${sourceUrl}${
+        newsSummary ? `\nReported Summary: ${newsSummary}` : ""
+      }`
+    : "";
 
   const userPrompt = `Topic: "${topic}"
 Primary Focus Keyword: "${focusKeyword || topic}"
@@ -327,7 +348,7 @@ LSI Keywords: "${lsiKwList}"
 Target Difficulty & Intent: "${keywordDifficulty} — ${searchIntent}"
 Category: "${matchedCategory.name}"
 Type: "${type}"
-Language: "${isTamil ? "Tamil" : "English"}"${intentNotesBlock}${paaBlock}
+Language: "${isTamil ? "Tamil" : "English"}"${sourceBlock}${intentNotesBlock}${paaBlock}
 
 Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
 
@@ -405,13 +426,15 @@ Generate the comprehensive, Page-1 optimized SEO/AEO/GEO article JSON now.`;
         if (candidate) {
           const candidateParsed = safeParseJson(candidate, topic);
           const bodyLen = (candidateParsed.content || "").trim().length;
+          const minAcceptLen = type === "NEWS" ? 2700 : 4200;
+          const minFallbackLen = type === "NEWS" ? 1300 : 1800;
           if (!String(candidateParsed.content).includes("currently being compiled")) {
-            if (bodyLen >= 4200) {
+            if (bodyLen >= minAcceptLen) {
               parsed = candidateParsed;
               successModel = `${model}${useJsonFormat ? "" : " (relaxed-json)"}`;
               break;
             }
-            if (bodyLen >= 1800 && (!bestFallbackParsed || bodyLen > (bestFallbackParsed.content || "").length)) {
+            if (bodyLen >= minFallbackLen && (!bestFallbackParsed || bodyLen > (bestFallbackParsed.content || "").length)) {
               bestFallbackParsed = candidateParsed;
               bestFallbackModel = `${model}${useJsonFormat ? "" : " (relaxed-json)"}`;
             }

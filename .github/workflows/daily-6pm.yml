@@ -1,47 +1,63 @@
-name: Manual Dispatch (Legacy SQLite Workflow Disabled - Vercel Cron Active)
+name: Breaking SEO News Auto-Publisher (Afternoon & Night Wire)
 
 on:
+  schedule:
+    # 1:30 PM IST (Midday India & UK SEO News)
+    - cron: "0 8 * * *"
+    # 10:30 PM IST (US Morning/Afternoon Breaking SEO & AI Search News)
+    - cron: "0 17 * * *"
   workflow_dispatch:
-
-permissions:
-  contents: write
+    inputs:
+      slot:
+        description: "Publish slot (morning, afternoon, evening, night)"
+        required: true
+        default: "afternoon"
+        type: choice
+        options:
+          - morning
+          - afternoon
+          - evening
+          - night
+      count:
+        description: "Number of articles to publish (1-4)"
+        required: true
+        default: "2"
 
 jobs:
-  publish-and-deploy:
+  trigger-breaking-news:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Generate Prisma Client
-        run: npx prisma generate
-
-      - name: Run Live Google Trends & Keyword 5-Blog Publisher
-        env:
-          DATABASE_URL: "file:./dev.db"
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          NEXT_PUBLIC_APP_URL: "https://seo-newsroom.vercel.app"
-        run: npx tsx scripts/publish_daily_5.ts
-
-      - name: Commit updated SQLite database
+      - name: Determine Slot and Count
+        id: cfg
         run: |
-          git config user.name "SEO Newsroom Bot"
-          git config user.email "bot@seo-newsroom.vercel.app"
-          git add prisma/dev.db
-          git diff --cached --quiet || git commit -m "chore: daily 6pm live trends publish [skip ci]"
-          git push
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "slot=${{ inputs.slot }}" >> "$GITHUB_OUTPUT"
+            echo "count=${{ inputs.count }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 17 * * *" ]; then
+            echo "slot=night" >> "$GITHUB_OUTPUT"
+            echo "count=2" >> "$GITHUB_OUTPUT"
+          else
+            echo "slot=afternoon" >> "$GITHUB_OUTPUT"
+            echo "count=1" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Deploy to Vercel Production
+      - name: Trigger Production Auto-Publisher
         env:
-          VERCEL_ORG_ID: "team_4ErXSm7zAAq6fZYcQDBFtUOS"
-          VERCEL_PROJECT_ID: "prj_FqkzPmkwXXY5PkwQTPcWwura4rkj"
-        run: npx vercel --prod --yes --token="${{ secrets.VERCEL_TOKEN }}"
+          AUTO_PUBLISH_SECRET: ${{ secrets.AUTO_PUBLISH_SECRET }}
+        run: |
+          if [ -z "$AUTO_PUBLISH_SECRET" ]; then
+            echo "AUTO_PUBLISH_SECRET is not set in GitHub Repository Secrets. Skipping cleanly (Vercel Cron handles morning & evening runs automatically)."
+            exit 0
+          fi
+
+          URL="https://seonewsroom.in/api/admin/ai/auto-publisher?count=${{ steps.cfg.outputs.count }}&slot=${{ steps.cfg.outputs.slot }}"
+          echo "Triggering $URL"
+          HTTP_CODE=$(curl -sS -o response.json -w "%{http_code}" --max-time 65 \
+            -H "Authorization: Bearer $AUTO_PUBLISH_SECRET" \
+            "$URL")
+          cat response.json
+          echo ""
+          if [ "$HTTP_CODE" -ge 400 ]; then
+            echo "Auto-publisher failed with HTTP $HTTP_CODE"
+            exit 1
+          fi

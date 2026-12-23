@@ -347,11 +347,17 @@ async function fetchExternalNewsFeed(
 export async function fetchLiveExternalSeoNews(
   limit = 3
 ): Promise<LiveExternalSeoNewsItem[]> {
-  const [gnews, roundtable, sej, gscBlog] = await Promise.all([
+  const [gnews, selNews, roundtable, sej, gscBlog] = await Promise.all([
     fetchExternalNewsFeed(
       "Google News",
-      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22+OR+%22Search+Console%22)+when%3A7d&hl=en-US&gl=US&ceid=US:en",
+      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22+OR+%22Search+Console%22+OR+%22AI+Overviews%22)+when%3A2d&hl=en-US&gl=US&ceid=US:en",
       10,
+      true
+    ),
+    fetchExternalNewsFeed(
+      "Search Engine Land",
+      "https://news.google.com/rss/search?q=site:searchengineland.com+when:3d&hl=en-US&gl=US&ceid=US:en",
+      6,
       true
     ),
     fetchExternalNewsFeed(
@@ -371,7 +377,7 @@ export async function fetchLiveExternalSeoNews(
     ),
   ]);
 
-  const combined = [...gscBlog, ...roundtable, ...sej, ...gnews].sort(
+  const combined = [...selNews, ...roundtable, ...sej, ...gscBlog, ...gnews].sort(
     (a, b) => b.publishedAtMs - a.publishedAtMs
   );
 

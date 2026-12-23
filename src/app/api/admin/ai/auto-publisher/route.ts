@@ -59,18 +59,23 @@ async function handleAutoPublish(req: NextRequest) {
 
     try {
       const qSlot = req.nextUrl.searchParams.get("slot");
-      if (qSlot === "morning" || qSlot === "afternoon" || qSlot === "evening") {
+      if (qSlot === "morning" || qSlot === "afternoon" || qSlot === "evening" || qSlot === "night") {
         slot = qSlot;
       }
       if (req.method === "POST") {
         const body = await req.json().catch(() => ({}));
-        if (body.count) count = Math.min(Number(body.count) || 1, 3);
-        if (body.slot === "morning" || body.slot === "afternoon" || body.slot === "evening") {
+        if (body.count) count = Math.min(Number(body.count) || 1, 4);
+        if (
+          body.slot === "morning" ||
+          body.slot === "afternoon" ||
+          body.slot === "evening" ||
+          body.slot === "night"
+        ) {
           slot = body.slot;
         }
       } else {
         const qCount = req.nextUrl.searchParams.get("count");
-        if (qCount) count = Math.min(Number(qCount) || 1, 3);
+        if (qCount) count = Math.min(Number(qCount) || 1, 4);
       }
     } catch {}
 

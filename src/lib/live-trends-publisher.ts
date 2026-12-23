@@ -50,10 +50,12 @@ interface LiveFeedItem {
   title: string;
   link: string;
   pubDate: string;
+  pubDateMs: number;
+  summary?: string;
   traffic?: string;
 }
 
-export type PublishSlot = "morning" | "afternoon" | "evening" | "default";
+export type PublishSlot = "morning" | "afternoon" | "evening" | "night" | "default";
 
 export interface PlannedTopic {
   topic: string;
@@ -67,6 +69,82 @@ export interface PlannedTopic {
   categorySlug: string;
   type: "NEWS" | "BLOG";
   isTamil: boolean;
+  sourceUrl?: string;
+  sourceName?: string;
+  newsSummary?: string;
+}
+
+const STOP_WORDS = new Set([
+  "the", "and", "for", "with", "from", "that", "this", "into", "over", "after",
+  "how", "what", "why", "your", "you", "now", "new", "2026", "seo", "google", "search",
+  "update", "guide", "news", "says", "report", "more", "about", "fixes", "impact",
+]);
+
+function significantTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+}
+
+function isTopicDuplicate(candidate: string, existingTitles: string[]): boolean {
+  const candTokens = significantTokens(candidate);
+  if (candTokens.length < 2) return false;
+  const candSet = new Set(candTokens);
+
+  for (const existing of existingTitles.slice(0, 120)) {
+    const exTokens = significantTokens(existing);
+    if (exTokens.length < 2) continue;
+    let overlap = 0;
+    for (const t of exTokens) {
+      if (candSet.has(t)) overlap++;
+    }
+    const minLen = Math.min(candTokens.length, exTokens.length);
+    if (overlap >= 3 && overlap / minLen >= 0.55) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function formatNewsAge(pubDateMs: number): string {
+  if (!pubDateMs) return "Recent";
+  const diffHrs = Math.max(0, Math.round((Date.now() - pubDateMs) / 3600000));
+  if (diffHrs < 1) return "Just now";
+  if (diffHrs < 24) return `${diffHrs}h ago`;
+  return `${Math.round(diffHrs / 24)}d ago`;
+}
+
+async function fetchGoogleStatusHeadlines(): Promise<LiveFeedItem[]> {
+  try {
+    const res = await fetch("https://status.search.google.com/incidents.json", {
+      signal: AbortSignal.timeout(3500),
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    return data.slice(0, 4).map((inc: any) => {
+      const when = inc?.most_recent_update?.when || inc?.begin || new Date().toISOString();
+      const ms = new Date(when).getTime() || 0;
+      const summary = String(inc?.most_recent_update?.text || "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 180);
+      return {
+        source: "Google Search Status Dashboard",
+        title: `${inc?.external_desc || "Google Search Update"} (${inc?.end ? "Completed" : "Active Rollout"})`,
+        link: `https://status.search.google.com/incidents/${inc?.id}`,
+        pubDate: when,
+        pubDateMs: ms,
+        summary,
+      };
+    });
+  } catch {
+    return [];
+  }
 }
 
 async function fetchGoogleAutocomplete(seed: string, hl = "en", gl = "us"): Promise<string[]> {
@@ -87,14 +165,22 @@ async function fetchGoogleAutocomplete(seed: string, hl = "en", gl = "us"): Prom
   }
 }
 
-async function fetchRssItems(source: string, url: string, limit = 8): Promise<LiveFeedItem[]> {
+const SEO_HEADLINE_FILTER =
+  /\b(google|seo|search|serp|ranking|algorithm|core update|spam update|search console|indexing|crawl|sitemap|ai overview|ai mode|chatgpt|openai|perplexity|gemini|bing|discover|schema|core web vitals|robots\.txt)\b/i;
+
+async function fetchRssItems(
+  source: string,
+  url: string,
+  limit = 10,
+  options?: { isGoogleNews?: boolean; filterSeo?: boolean }
+): Promise<LiveFeedItem[]> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 4500);
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
-        "User-Agent": "SEONewsroom-TrendHarvester/2.0 (+https://seonewsroom.in)",
+        "User-Agent": "Mozilla/5.0 (compatible; SEONewsroom-TrendHarvester/2.1; +https://seonewsroom.in)",
         Accept: "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
       },
     });
@@ -105,25 +191,74 @@ async function fetchRssItems(source: string, url: string, limit = 8): Promise<Li
     const $ = cheerio.load(xml, { xmlMode: true });
     const items: LiveFeedItem[] = [];
 
-    $("item, entry").each((idx, el) => {
-      if (idx >= limit) return;
-      const title = $(el).find("title").first().text().replace(/\s+/g, " ").trim();
+    $("item, entry").each((_, el) => {
+      if (items.length >= limit) return;
+      let title = $(el).find("title").first().text().replace(/\s+/g, " ").trim();
       const link =
         $(el).find("link").first().text().trim() ||
         $(el).find("link").first().attr("href")?.trim() ||
         "";
       const pubDate =
         $(el).find("pubDate, updated, published").first().text().trim() || new Date().toISOString();
-      const traffic = $(el).find("ht\\:approx_traffic, approx_traffic").first().text().trim() || undefined;
-      if (title) {
-        items.push({ source, title, link, pubDate, traffic });
+      const publisherSource = options?.isGoogleNews
+        ? $(el).find("source").first().text().replace(/\s+/g, " ").trim()
+        : "";
+      if (options?.isGoogleNews && publisherSource && title.endsWith(` - ${publisherSource}`)) {
+        title = title.slice(0, -(` - ${publisherSource}`).length).trim();
       }
+
+      if (!title) return;
+      if (options?.filterSeo && !SEO_HEADLINE_FILTER.test(title)) return;
+
+      const rawDesc = $(el).find("description, summary").first().text() || "";
+      const summary = rawDesc.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+      const parsedMs = new Date(pubDate).getTime();
+      const pubDateMs = Number.isNaN(parsedMs) ? 0 : parsedMs;
+      const traffic = $(el).find("ht\\:approx_traffic, approx_traffic").first().text().trim() || undefined;
+
+      items.push({
+        source: publisherSource || source,
+        title,
+        link,
+        pubDate,
+        pubDateMs,
+        summary: summary || undefined,
+        traffic,
+      });
     });
 
     return items;
   } catch {
     return [];
   }
+}
+
+function selectFreshBreakingNews(
+  rawItems: LiveFeedItem[],
+  existingTitles: string[],
+  maxItems = 24
+): LiveFeedItem[] {
+  const sevenDaysAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const recentSorted = rawItems
+    .filter((item) => item.pubDateMs === 0 || item.pubDateMs >= sevenDaysAgoMs)
+    .sort((a, b) => b.pubDateMs - a.pubDateMs);
+
+  const selected: LiveFeedItem[] = [];
+  const sourceCounts = new Map<string, number>();
+
+  for (const item of recentSorted) {
+    if (isTopicDuplicate(item.title, existingTitles)) continue;
+    if (isTopicDuplicate(item.title, selected.map((s) => s.title))) continue;
+
+    const srcCount = sourceCounts.get(item.source) || 0;
+    if (srcCount >= 3 && recentSorted.length > maxItems) continue;
+
+    sourceCounts.set(item.source, srcCount + 1);
+    selected.push(item);
+    if (selected.length >= maxItems) break;
+  }
+
+  return selected;
 }
 
 async function planLiveTopicsWithGroq(params: {
@@ -151,28 +286,34 @@ async function planLiveTopicsWithGroq(params: {
     /\b(google|ai|search|seo|chatgpt|openai|perplexity|claude|gemini|bing|chrome|tech|digital|ecommerce|india|tamil|cloud|apple|meta)\b/i.test(t.title)
   );
 
+  const isPureNewsSlot = slot === "morning" || slot === "afternoon" || slot === "night";
+
   const slotDirective =
     slot === "morning"
-      ? `SLOT GOAL (MORNING BREAKING SEO NEWS): Focus on the freshest real Search Engine / Google Search / AI Search news story from LIVE SEARCH INDUSTRY HEADLINES below and output "type": "NEWS". Keep the focusKeyword specific to that news development so readers searching today's SEO news find our coverage.`
+      ? `SLOT GOAL (MORNING BREAKING SEO NEWS WIRE — ${count} STORIES): Pick the ${count} FRESHEST, DISTINCT breaking Search Engine / Google Search / AI Search / Core Update news stories from LIVE SEARCH INDUSTRY HEADLINES below and output ALL of them with "type": "NEWS". Cover diverse top competitor angles (Google Search updates, Search Engine Land / Roundtable / SEJ breaking findings, AI Overviews / ChatGPT Search / Perplexity shifts).`
+      : slot === "afternoon" || slot === "night"
+      ? `SLOT GOAL (${slot.toUpperCase()} BREAKING US/GLOBAL SEO NEWS WIRE — ${count} STORIES): Competitors publish breaking SEO & AI Search news round-the-clock. Pick the ${count} NEWEST uncovered breaking stories from LIVE SEARCH INDUSTRY HEADLINES (prefer "Just now" or "< 24h ago" items) and output ALL of them with "type": "NEWS".`
+      : slot === "evening" && count >= 3
+      ? `SLOT GOAL (EVENING MIX — ${count - 1} BREAKING NEWS + 1 LOW-KD BLOG): Items 1 to ${count - 1} MUST be distinct breaking SEO News dispatches ("type": "NEWS") covering today's freshest uncovered stories from LIVE SEARCH INDUSTRY HEADLINES. The final item MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS (including India/Tamil opportunities).`
       : slot === "evening" && count >= 2
       ? `SLOT GOAL (EVENING MIX — 1 NEWS + 1 LOW-KD BLOG): Item 1 MUST be a breaking SEO News dispatch ("type": "NEWS") covering a real story from LIVE SEARCH INDUSTRY HEADLINES. Item 2 MUST be an evergreen Low-KD high-intent tutorial ("type": "BLOG") chosen from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
       : count >= 2
-      ? `SLOT GOAL (BALANCED DAILY MIX): Include at least 1 breaking SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES and ${Math.max(1, count - 1)} evergreen Low-KD tutorial(s) ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
-      : `SLOT GOAL: Choose whichever gives the highest timely search value — either a breaking SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES or a winnable Low-KD query ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`;
+      ? `SLOT GOAL (BALANCED DAILY MIX): Include ${Math.max(1, count - 1)} breaking SEO News dispatch(es) ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES and 1 evergreen Low-KD tutorial ("type": "BLOG") from SCORED LOW-KD HIGH-DEMAND KEYWORDS.`
+      : `SLOT GOAL: Choose whichever gives the highest timely search value — prioritize a breaking SEO News dispatch ("type": "NEWS") from LIVE SEARCH INDUSTRY HEADLINES if a fresh (<24h) story is uncovered, else a winnable Low-KD query ("type": "BLOG").`;
 
   const systemPrompt = `You are the Managing SEO Editor & Blue-Ocean Keyword Strategist at SEO Newsroom (https://seonewsroom.in), serving Indian & global search practitioners and Tamil website owners.
-Analyze the live search industry headlines, Google Autocomplete long-tail suggestions, and Google Trends signals below, then select ${count} WINNABLE topic(s) that attract daily SEO news readers AND can rank in Google Page 1 / Google AI Overviews.
+Analyze the live breaking search industry headlines (sorted newest-first with age & source URL), Google Autocomplete long-tail suggestions, and Google Trends signals below, then select ${count} WINNABLE topic(s) so SEO Newsroom matches top SEO news publications (Search Engine Land, Search Engine Roundtable, Search Engine Journal) in speed and breadth while also ranking for Page-1 tutorials.
 
 ${slotDirective}
 
 CRITICAL TOPIC & KEYWORD RULES:
-1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] }.
-2. For "BLOG" topics, PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST — verified for real demand AND low competition.
-3. For "NEWS" topics, base them strictly on real headlines in LIVE SEARCH INDUSTRY HEADLINES (Google Search Central, Search Engine Land, Search Engine Journal, Search Engine Roundtable, Semrush, Ahrefs) with clear primary source attribution — NEVER invent fake update names or speculative numbers.
-4. NEVER pick broad head terms like "what is SEO" or "SEO basics", and NEVER duplicate any title in ALREADY PUBLISHED TITLES.
+1. Return EXACTLY ${count} distinct topic(s) in JSON: { "topics": [ ... ] } — every topic MUST cover a DIFFERENT news event/story.
+2. For "NEWS" topics, pick the FRESHEST uncovered headlines from LIVE SEARCH INDUSTRY HEADLINES (Google Search Status Dashboard, Search Engine Land, Search Engine Roundtable, Search Engine Journal, Google Search Central, Google News Breaking SEO/AI, Semrush, Ahrefs). Always copy the exact matching "sourceUrl" and "sourceName" from the chosen headline, and NEVER invent fake update names or speculative metrics.
+3. For "BLOG" topics, PICK FROM THE "SCORED LOW-KD HIGH-DEMAND KEYWORDS" TABLE FIRST — verified for real demand AND low competition.
+4. NEVER pick broad head terms like "what is SEO" or "SEO basics", and NEVER pick any story already covered in ALREADY PUBLISHED TITLES.
 5. Analyze exact user search intent and include real PAA sub-questions in secondaryKeywords.
 6. Each item MUST include:
-   - "topic": Clear news headline or question-answering/fix-driven tutorial title (avoid generic "X: 2026 SEO Guide & Fixes")
+   - "topic": Clear journalistic news headline or question-answering/fix-driven tutorial title (avoid generic "X: 2026 SEO Guide & Fixes")
    - "focusKeyword": Specific 3–8 word query (news entity/query for NEWS, or scored low-KD query for BLOG)
    - "secondaryKeywords": Array of 3 real closely related queries / PAA sub-questions
    - "lsiKeywords": Array of 4 concrete technical entities (e.g., Google Search Console, HTTP status codes, schema properties, CWV thresholds)
@@ -180,11 +321,16 @@ CRITICAL TOPIC & KEYWORD RULES:
    - "categorySlug": Must be one of ${JSON.stringify(validCategories)}
    - "type": "NEWS" or "BLOG"
    - "isTamil": boolean
+   - "sourceUrl": Exact URL from the headline (for NEWS; omit or null for BLOG)
+   - "sourceName": Exact source name from the headline (for NEWS)
+   - "newsSummary": 1-line summary of the source headline (for NEWS)
 
 Return ONLY valid JSON: { "topics": [...] }`;
 
   const scoredTable =
-    scoredOpportunities.length > 0
+    isPureNewsSlot
+      ? "News-only breaking wire slot: prioritize breaking LIVE SEARCH INDUSTRY HEADLINES below."
+      : scoredOpportunities.length > 0
       ? scoredOpportunities
           .map(
             (o) =>
@@ -193,13 +339,21 @@ Return ONLY valid JSON: { "topics": [...] }`;
           .join("\n")
       : "No pre-scored keywords available; derive low-KD long-tail from autocomplete below.";
 
+  const newsLines = liveNews
+    .slice(0, 24)
+    .map(
+      (n) =>
+        `- [${n.source} | ${formatNewsAge(n.pubDateMs)}] ${n.title}${n.summary ? ` :: ${n.summary}` : ""} | URL: ${n.link}`
+    )
+    .join("\n");
+
   const userPrompt = `Today's Date: ${new Date().toISOString().split("T")[0]}
 
-SCORED LOW-KD HIGH-DEMAND KEYWORDS (USE THESE FIRST TO WIN PAGE 1 & CLICKS):
-${scoredTable}
+LIVE SEARCH INDUSTRY HEADLINES (NEWEST BREAKING FIRST — DEDUPLICATED AGAINST SITE ARCHIVE):
+${newsLines || "No live RSS headlines retrieved."}
 
-LIVE SEARCH INDUSTRY HEADLINES (Context only):
-${liveNews.slice(0, 14).map((n) => `- [${n.source}] ${n.title}`).join("\n")}
+SCORED LOW-KD HIGH-DEMAND KEYWORDS (FOR BLOG SLOTS):
+${scoredTable}
 
 LIVE GOOGLE TRENDS TECH/SEARCH SIGNALS:
 ${techTrends.slice(0, 8).map((t) => `- [${t.source}] ${t.title} (${t.traffic || "trending"})`).join("\n")}
@@ -207,10 +361,10 @@ ${techTrends.slice(0, 8).map((t) => `- [${t.source}] ${t.title} (${t.traffic || 
 RAW AUTOCOMPLETE SUGGESTIONS:
 ${autocompleteData.map((a) => `- Seed "${a.seed}": ${a.suggestions.join(", ")}`).join("\n")}
 
-ALREADY PUBLISHED TITLES (DO NOT DUPLICATE):
-${existingTitles.slice(0, 80).map((t) => `- ${t}`).join("\n")}
+ALREADY PUBLISHED TITLES (DO NOT DUPLICATE STORY OR ANGLE):
+${existingTitles.slice(0, 90).map((t) => `- ${t}`).join("\n")}
 
-Output the JSON with exactly ${count} fresh high-opportunity topics now.`;
+Output the JSON with exactly ${count} fresh topics now.`;
 
   const groqApiKey = getGroqApiKey();
   if (!groqApiKey) return [];
@@ -269,8 +423,9 @@ export async function runLiveTrendsAutoPublish(
   if (!getGroqApiKey()) {
     throw new Error("GROQ_API_KEY environment variable is missing.");
   }
-  const safeCount = Math.min(Math.max(count, 1), 3);
+  const safeCount = Math.min(Math.max(count, 1), 4);
   const baseUrl = getBaseUrl();
+  const needsLowKdBlog = slot === "evening" || slot === "default";
 
   const dayIndex = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
   const rotatingPool = DAILY_WINNABLE_SEED_POOLS[dayIndex % DAILY_WINNABLE_SEED_POOLS.length];
@@ -282,59 +437,100 @@ export async function runLiveTrendsAutoPublish(
   ];
 
   const [
-    gtUS,
-    gtIN,
-    gscBlog,
-    sel,
+    statusIncidents,
+    gNewsBreakingUS,
+    gNewsAiSearch,
+    gNewsSel,
+    gNewsIN,
     sej,
     ser,
+    gscBlog,
     semrush,
     ahrefs,
+    gtUS,
+    gtIN,
     existingPosts,
     categories,
     authors,
     autocompleteData,
   ] = await Promise.all([
-    fetchRssItems("Google Trends US", "https://trends.google.com/trending/rss?geo=US", 12),
-    fetchRssItems("Google Trends India", "https://trends.google.com/trending/rss?geo=IN", 12),
-    fetchRssItems("Google Search Central", "https://feeds.feedburner.com/blogspot/amDG", 8),
+    fetchGoogleStatusHeadlines(),
     fetchRssItems(
       "Google News SEO",
-      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22)+when%3A3d&hl=en-US&gl=US&ceid=US:en",
-      10
+      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Google+Core+Update%22+OR+%22Search+Console%22)+when%3A1d&hl=en-US&gl=US&ceid=US:en",
+      12,
+      { isGoogleNews: true, filterSeo: true }
     ),
-    fetchRssItems("Search Engine Journal", "https://www.searchenginejournal.com/feed/", 8),
-    fetchRssItems("Search Engine Roundtable", "https://www.seroundtable.com/index.rdf", 8),
+    fetchRssItems(
+      "AI Search Wire",
+      "https://news.google.com/rss/search?q=(%22Google+AI+Overviews%22+OR+%22ChatGPT+Search%22+OR+%22Perplexity%22+OR+%22AI+Mode%22+OR+%22Google+Discover%22)+when%3A2d&hl=en-US&gl=US&ceid=US:en",
+      10,
+      { isGoogleNews: true, filterSeo: true }
+    ),
+    fetchRssItems(
+      "Search Engine Land",
+      "https://news.google.com/rss/search?q=site:searchengineland.com+when:3d&hl=en-US&gl=US&ceid=US:en",
+      10,
+      { isGoogleNews: true }
+    ),
+    fetchRssItems(
+      "India Search News",
+      "https://news.google.com/rss/search?q=(%22Google+Search%22+OR+%22SEO%22+OR+%22Search+Console%22)+when%3A2d&hl=en-IN&gl=IN&ceid=IN:en",
+      8,
+      { isGoogleNews: true, filterSeo: true }
+    ),
+    fetchRssItems("Search Engine Journal", "https://www.searchenginejournal.com/feed/", 10),
+    fetchRssItems("Search Engine Roundtable", "https://www.seroundtable.com/index.rdf", 10),
+    fetchRssItems("Google Search Central", "https://feeds.feedburner.com/blogspot/amDG", 6),
     fetchRssItems("Semrush Blog", "https://www.semrush.com/blog/feed/", 6),
     fetchRssItems("Ahrefs Blog", "https://ahrefs.com/blog/feed/", 6),
+    fetchRssItems("Google Trends US", "https://trends.google.com/trending/rss?geo=US", 10),
+    fetchRssItems("Google Trends India", "https://trends.google.com/trending/rss?geo=IN", 10),
     db.post.findMany({
       select: { id: true, title: true, slug: true },
       orderBy: { publishedAt: "desc" },
     }),
     db.category.findMany({ select: { slug: true } }),
     db.user.findMany({ select: { id: true, name: true, role: true } }),
-    Promise.all(
-      autocompleteSeeds.map(async (q) => ({
-        seed: q.seed.trim(),
-        suggestions: await fetchGoogleAutocomplete(q.seed, q.hl, q.gl),
-      }))
-    ),
+    needsLowKdBlog
+      ? Promise.all(
+          autocompleteSeeds.map(async (q) => ({
+            seed: q.seed.trim(),
+            suggestions: await fetchGoogleAutocomplete(q.seed, q.hl, q.gl),
+          }))
+        )
+      : Promise.resolve([] as { seed: string; suggestions: string[] }[]),
   ]);
 
-  const liveNews = [...gscBlog, ...sel, ...sej, ...ser, ...semrush, ...ahrefs];
-  const googleTrends = [...gtUS, ...gtIN];
   const existingTitles = existingPosts.map((p) => p.title);
   const validCategories = categories.map((c) => c.slug);
 
-  // Run multi-engine demand, Low-KD competition filter & search intent + PAA miner (bounded to 10s for Vercel 60s limit)
-  const scoredOpportunities = await Promise.race([
-    discoverLowKdOpportunities({
-      seeds: autocompleteSeeds,
-      existingTitles,
-      topN: 8,
-    }).catch(() => [] as ScoredKeywordOpportunity[]),
-    new Promise<ScoredKeywordOpportunity[]>((resolve) => setTimeout(() => resolve([]), 10000)),
-  ]);
+  const rawLiveNews = [
+    ...statusIncidents,
+    ...gNewsBreakingUS,
+    ...gNewsAiSearch,
+    ...gNewsSel,
+    ...ser,
+    ...sej,
+    ...gscBlog,
+    ...gNewsIN,
+    ...semrush,
+    ...ahrefs,
+  ];
+  const liveNews = selectFreshBreakingNews(rawLiveNews, existingTitles, 24);
+  const googleTrends = [...gtUS, ...gtIN];
+
+  // Run multi-engine Low-KD miner only when generating BLOG slots (saves ~10s on breaking-news-only runs)
+  const scoredOpportunities = needsLowKdBlog
+    ? await Promise.race([
+        discoverLowKdOpportunities({
+          seeds: autocompleteSeeds,
+          existingTitles,
+          topN: 8,
+        }).catch(() => [] as ScoredKeywordOpportunity[]),
+        new Promise<ScoredKeywordOpportunity[]>((resolve) => setTimeout(() => resolve([]), 10000)),
+      ])
+    : [];
 
   let plannedTopics = await planLiveTopicsWithGroq({
     count: safeCount,
@@ -346,6 +542,39 @@ export async function runLiveTrendsAutoPublish(
     existingTitles,
     validCategories,
   });
+
+  // Deduplicate planned topics against existing DB titles + each other
+  const dedupedTopics: PlannedTopic[] = [];
+  for (const pt of plannedTopics) {
+    if (isTopicDuplicate(pt.topic, existingTitles)) continue;
+    if (isTopicDuplicate(pt.topic, dedupedTopics.map((d) => d.topic))) continue;
+    dedupedTopics.push(pt);
+  }
+  plannedTopics = dedupedTopics;
+
+  // Fallback directly to freshest uncovered breaking RSS news before static catalog on news slots
+  if (plannedTopics.length < safeCount && liveNews.length > 0) {
+    for (const item of liveNews) {
+      if (plannedTopics.length >= safeCount) break;
+      if (isTopicDuplicate(item.title, plannedTopics.map((p) => p.topic))) continue;
+      if (isTopicDuplicate(item.title, existingTitles)) continue;
+      const isAi = /\b(ai overview|chatgpt|perplexity|claude|gemini|ai mode)\b/i.test(item.title);
+      const isTech = /\b(crawl|index|schema|robots|cwv|inp|lcp|redirect|canonical|sitemap)\b/i.test(item.title);
+      plannedTopics.push({
+        topic: item.title,
+        focusKeyword: item.title.split(":")[0].slice(0, 55).trim(),
+        secondaryKeywords: [item.source, "Google Search news", "SEO impact 2026"],
+        lsiKeywords: ["Google Search", "SERP ranking", "AI Overviews", "Search Console"],
+        searchIntent: "Breaking Search Industry News & Practitioner Impact",
+        categorySlug: isAi ? "ai-search" : isTech ? "technical-seo" : "google-updates",
+        type: "NEWS",
+        isTamil: false,
+        sourceUrl: item.link,
+        sourceName: item.source,
+        newsSummary: item.summary,
+      });
+    }
+  }
 
   // Fallback directly to verified low-KD opportunities before static catalog
   if (plannedTopics.length < safeCount && scoredOpportunities.length > 0) {
@@ -442,6 +671,9 @@ export async function runLiveTrendsAutoPublish(
           breaking: t.type === "NEWS",
           excludePixabayIds: batchExcludedPixabayIds,
           preferredModelIndex: modelIdx,
+          sourceUrl: t.sourceUrl,
+          sourceName: t.sourceName,
+          newsSummary: t.newsSummary,
         });
       })
     );
